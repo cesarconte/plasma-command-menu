@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "yugurta@gmail.com",
+                "Name": "Cesar"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Menú jerárquico de comandos y acciones rápidas para CachyOS y KDE Plasma 6",
+        "EnabledByDefault": true,
+        "Icon": "view-list-tree-symbolic",
+        "Id": "org.cesar.commandmenu",
+        "Name": "Command Menu",
+        "Version": "0.1",
+        "Website": "https://github.com/cesarconte/plasma-command-menu"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

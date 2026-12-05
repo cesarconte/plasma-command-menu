@@ -1,0 +1,224 @@
+{
+  // Definición del menú por defecto de Command Menu para CachyOS + KDE Plasma 6.
+  // Los usuarios pueden ampliar o sobrescribir entradas en:
+  //   ~/.config/plasma-command-menu/menu.jsonc
+  //
+  // Campos soportados por entrada:
+  //   icon        Glifo Nerd Font / Unicode (si no hay iconName)
+  //   iconName    Nombre de icono freedesktop/KDE (usado p. ej. por Apps XDG)
+  //   label       Texto visible (en español)
+  //   title       Cabecera al entrar en el submenú (por defecto label)
+  //   description Subtítulo opcional
+  //   aliases     Rutas directas o términos alternativos
+  //   searchTerms Términos de búsqueda bilingües (en inglés/español)
+  //   provider    Proveedor dinámico ("apps", "colorschemes", "lookandfeel", "powerprofiles", "kernels", "fonts")
+  //   action      Comando bash (o acción "internal:*")
+  //   target      Enlace a otro submenú
+  //   when        Condición bash o "internal:*" para mostrar/ocultar
+  //   checked     Condición bash o "internal:*" para mostrar marca ✓
+  //   disabled    Condición bash para atenuar y deshabilitar la fila
+
+  // Menú raíz (10 secciones principales)
+  "apps": { "icon": "󰀻", "iconName": "applications-all-symbolic", "label": "Aplicaciones", "aliases": ["apps", "app", "applications"], "searchTerms": ["Apps", "Applications", "Launcher"], "provider": "apps" },
+  "learn": { "icon": "󰧑", "iconName": "help-contents-symbolic", "label": "Aprender", "aliases": ["learn", "docs"], "searchTerms": ["Learn", "Manual", "Wiki", "Help"] },
+  "appearance": { "icon": "󰏘", "iconName": "preferences-desktop-theme-symbolic", "label": "Apariencia", "aliases": ["appearance", "style", "theme"], "searchTerms": ["Appearance", "Theme", "Style", "Look"] },
+  "trigger": { "icon": "󱓞", "iconName": "system-run-symbolic", "label": "Acciones rápidas", "aliases": ["trigger", "actions"], "searchTerms": ["Trigger", "Quick actions", "Capture", "Toggle"] },
+  "setup": { "icon": "", "iconName": "configure-symbolic", "label": "Configuración", "aliases": ["setup", "settings"], "searchTerms": ["Setup", "Settings", "Preferences", "KDE"] },
+  "install": { "icon": "󰉉", "iconName": "list-add-symbolic", "label": "Instalar", "aliases": ["install"], "searchTerms": ["Install", "Packages", "Software"] },
+  "remove": { "icon": "󰭌", "iconName": "edit-delete-symbolic", "label": "Desinstalar", "aliases": ["remove", "uninstall"], "searchTerms": ["Remove", "Uninstall", "Clean"] },
+  "update": { "icon": "", "iconName": "system-software-update-symbolic", "label": "Actualizar", "aliases": ["update", "upgrade", "restart"], "searchTerms": ["Update", "Upgrade", "Restart", "Firmware"] },
+  "about": { "icon": "", "iconName": "help-about-symbolic", "label": "Acerca de", "aliases": ["about", "info"], "searchTerms": ["About", "System Info", "Fastfetch"] },
+  "system": { "icon": "", "iconName": "system-shutdown-symbolic", "label": "Sistema", "aliases": ["system", "power-menu"], "searchTerms": ["System", "Power", "Shutdown", "Lock"] },
+
+  // 1. Aplicaciones (complemento directo a KRunner además del proveedor dinámico XDG)
+  "apps.krunner": { "icon": "", "iconName": "krunner", "label": "Abrir KRunner", "description": "Buscador rápido de KDE Plasma", "searchTerms": ["KRunner", "Search", "Run"], "action": "qdbus6 org.kde.krunner /App display" },
+
+  // 2. Aprender
+  "learn.keybindings": { "icon": "", "iconName": "preferences-desktop-keyboard-shortcuts-symbolic", "label": "Atajos de teclado", "searchTerms": ["Keybindings", "Shortcuts", "Hotkeys"], "action": "systemsettings kcm_keys" },
+  "learn.cachyos": { "icon": "󰣇", "label": "Wiki de CachyOS", "searchTerms": ["CachyOS", "Wiki", "Docs"], "action": "xdg-open 'https://wiki.cachyos.org/'" },
+  "learn.arch": { "icon": "󰣇", "label": "Arch Wiki", "searchTerms": ["Arch", "Arch Linux", "Wiki"], "action": "xdg-open 'https://wiki.archlinux.org/title/Main_page'" },
+  "learn.kde": { "icon": "", "label": "Documentación KDE Plasma", "searchTerms": ["KDE", "Plasma", "UserBase"], "action": "xdg-open 'https://userbase.kde.org/Plasma'" },
+  "learn.bash": { "icon": "󱆃", "label": "Guía rápida de Bash", "searchTerms": ["Bash", "Shell", "Cheatsheet"], "action": "xdg-open 'https://devhints.io/bash'" },
+  "learn.kate": { "icon": "󰷈", "iconName": "kate", "label": "Manual de Kate", "searchTerms": ["Kate", "Editor", "Docs"], "action": "xdg-open 'https://docs.kde.org/stable5/en/kate/kate/'" },
+  "learn.neovim": { "icon": "", "label": "Atajos de LazyVim / Neovim", "searchTerms": ["Neovim", "LazyVim", "Keymaps"], "action": "xdg-open 'https://www.lazyvim.org/keymaps'" },
+  "learn.tmux": { "icon": "", "label": "Atajos de Tmux", "searchTerms": ["Tmux", "Cheatsheet"], "action": "xdg-open 'https://tmuxcheatsheet.com/'" },
+
+  // 3. Apariencia (integración nativa con KDE Plasma 6)
+  "appearance.colorscheme": { "icon": "󰏘", "iconName": "preferences-desktop-color-symbolic", "label": "Esquema de color", "searchTerms": ["Color scheme", "Theme", "Palette"], "provider": "colorschemes" },
+  "appearance.lookandfeel": { "icon": "󰸌", "iconName": "preferences-desktop-theme-global-symbolic", "label": "Tema global", "searchTerms": ["Look and feel", "Global theme"], "provider": "lookandfeel" },
+  "appearance.wallpaper": { "icon": "", "iconName": "preferences-desktop-wallpaper-symbolic", "label": "Fondo de pantalla", "searchTerms": ["Background", "Wallpaper"], "action": "systemsettings kcm_wallpaper" },
+  "appearance.icons": { "icon": "󰀻", "iconName": "preferences-desktop-icons-symbolic", "label": "Iconos", "searchTerms": ["Icons", "Icon theme"], "action": "systemsettings kcm_icons" },
+  "appearance.cursors": { "icon": "󰇀", "iconName": "preferences-desktop-cursors-symbolic", "label": "Cursores", "searchTerms": ["Cursors", "Pointer"], "action": "systemsettings kcm_cursortheme" },
+  "appearance.fonts": { "icon": "", "iconName": "preferences-desktop-font-symbolic", "label": "Configurar fuentes de KDE", "searchTerms": ["Fonts", "Typography"], "action": "systemsettings kcm_fonts" },
+  "appearance.fonts-list": { "icon": "", "label": "Explorar fuentes instaladas", "description": "Copiar nombre de fuente al portapapeles", "searchTerms": ["Font list", "Installed fonts"], "provider": "fonts" },
+  "appearance.animations": { "icon": "󰪏", "label": "Animaciones de escritorio", "searchTerms": ["Animations", "Effects", "KWin"], "checked": "internal:animations", "action": "internal:toggle-animations" },
+
+  // 4. Acciones rápidas (Trigger)
+  "trigger.toggle": { "icon": "", "label": "Interruptores", "searchTerms": ["Toggle", "Switches"] },
+  "trigger.toggle.stay-awake": { "icon": "󰅶", "label": "Mantener pantalla despierta", "description": "Inhibir bloqueo e inactividad en Plasma", "searchTerms": ["Stay Awake", "Idle", "Inhibit", "Caffeine"], "checked": "internal:stay-awake", "action": "internal:toggle-stay-awake" },
+  "trigger.toggle.dnd": { "icon": "󰂛", "label": "No molestar (Notificaciones)", "description": "Silenciar avisos emergentes", "searchTerms": ["Do Not Disturb", "DND", "Silence Notifications"], "checked": "internal:dnd", "action": "internal:toggle-dnd" },
+  "trigger.toggle.nightlight": { "icon": "󰖔", "label": "Luz nocturna", "description": "Filtro de luz azul de KWin", "searchTerms": ["Nightlight", "Night Light", "Blue light"], "checked": "internal:nightlight", "action": "internal:toggle-nightlight" },
+  "trigger.toggle.nightlight-cfg": { "icon": "󰖔", "label": "Ajustes de luz nocturna", "searchTerms": ["Nightlight settings", "Temperature"], "action": "systemsettings kcm_nightlight" },
+
+  "trigger.emoji": { "icon": "󰞅", "iconName": "face-smile-symbolic", "label": "Selector de emojis", "searchTerms": ["Emoji", "Emoticons"], "action": "plasma-emojier" },
+  "trigger.clipboard": { "icon": "󰅌", "iconName": "klipper-symbolic", "label": "Historial del portapapeles", "searchTerms": ["Clipboard", "Clipboard History", "Klipper"], "action": "qdbus6 org.kde.klipper /klipper showKlipperPopupMenu" },
+
+  "trigger.capture": { "icon": "󰄀", "iconName": "spectacle", "label": "Capturar y grabar", "searchTerms": ["Capture", "Screenshot", "Screenrecord", "Spectacle"] },
+  "trigger.capture.region": { "icon": "󰆞", "label": "Captura de región", "searchTerms": ["Screenshot region", "Area"], "action": "spectacle -r" },
+  "trigger.capture.window": { "icon": "󰖯", "label": "Captura de ventana activa", "searchTerms": ["Screenshot window", "Active window"], "action": "spectacle -a" },
+  "trigger.capture.screen": { "icon": "󰍹", "label": "Captura de pantalla completa", "searchTerms": ["Screenshot fullscreen", "Display"], "action": "spectacle -f" },
+  "trigger.capture.record-region": { "icon": "", "label": "Grabar región de pantalla", "searchTerms": ["Screenrecord region", "Record area", "Video"], "action": "spectacle -R r" },
+  "trigger.capture.record-screen": { "icon": "", "label": "Grabar pantalla completa", "searchTerms": ["Screenrecord screen", "Record display"], "action": "spectacle -R s" },
+  "trigger.capture.record-window": { "icon": "", "label": "Grabar ventana", "searchTerms": ["Screenrecord window"], "action": "spectacle -R w" },
+
+  "trigger.share": { "icon": "", "iconName": "document-share-symbolic", "label": "Compartir", "searchTerms": ["Share", "Send"] },
+  "trigger.share.kdeconnect": { "icon": "", "iconName": "kdeconnect", "label": "KDE Connect", "searchTerms": ["KDE Connect", "Phone", "Share"], "action": "kdeconnect-app" },
+  "trigger.share.files": { "icon": "", "iconName": "system-file-manager", "label": "Abrir gestor de archivos (Dolphin)", "searchTerms": ["Files", "Dolphin", "File Manager"], "action": "dolphin" },
+
+  "trigger.tests": { "icon": "󰓅", "label": "Monitor y pruebas", "searchTerms": ["Speed Test", "Tests", "Monitor", "Benchmark"] },
+  "trigger.tests.btop": { "icon": "󰍛", "label": "Monitor del sistema (btop)", "searchTerms": ["btop", "System monitor", "CPU", "RAM"], "action": "konsole -e btop" },
+  "trigger.tests.speedtest": { "icon": "󰓅", "label": "Test de velocidad de red", "searchTerms": ["Internet speed test", "Network speed", "Download"], "action": "konsole --hold -e bash -lc 'echo \"Midiendo descarga desde Cloudflare (25 MB)...\"; curl -o /dev/null -w \"Velocidad: %{speed_download} B/s | Tiempo: %{time_total}s\\n\" https://speed.cloudflare.com/__down?bytes=25000000'" },
+  "trigger.tests.disk": { "icon": "󰋊", "label": "Uso de disco", "searchTerms": ["Disk usage", "Storage", "df"], "action": "konsole --hold -e bash -lc 'df -h'" },
+
+  // 5. Configuración (Setup)
+  "setup.monitors": { "icon": "󰍹", "iconName": "preferences-desktop-display-symbolic", "label": "Pantallas y monitores", "searchTerms": ["Monitors", "Displays", "Resolution", "Refresh rate"], "action": "systemsettings kcm_kscreen" },
+  "setup.keybindings": { "icon": "", "iconName": "preferences-desktop-keyboard-shortcuts-symbolic", "label": "Atajos de teclado", "searchTerms": ["Keybindings", "Shortcuts"], "action": "systemsettings kcm_keys" },
+  "setup.keyboard": { "icon": "", "iconName": "input-keyboard-symbolic", "label": "Teclado y distribuciones", "searchTerms": ["Keyboard", "Layouts", "Typing"], "action": "systemsettings kcm_keyboard" },
+  "setup.mouse": { "icon": "󰍽", "iconName": "input-mouse-symbolic", "label": "Ratón", "searchTerms": ["Mouse", "Pointer", "Input"], "action": "systemsettings kcm_mouse" },
+  "setup.language": { "icon": "󰗊", "iconName": "preferences-desktop-locale-symbolic", "label": "Idioma y región", "searchTerms": ["Language", "Region", "Locale"], "action": "systemsettings kcm_regionandlang" },
+
+  "setup.network": { "icon": "󰖩", "iconName": "network-wireless-symbolic", "label": "Red y cortafuegos", "searchTerms": ["Network", "Wi-Fi", "Firewall", "Ethernet"] },
+  "setup.network.connections": { "icon": "󰖩", "label": "Conexiones de red", "searchTerms": ["Network connections", "Wi-Fi", "VPN"], "action": "systemsettings kcm_networkmanagement" },
+  "setup.network.firewall": { "icon": "󰒃", "label": "Cortafuegos", "searchTerms": ["Firewall", "UFW", "Security"], "action": "systemsettings kcm_firewall" },
+  "setup.network.status": { "icon": "󰛳", "label": "Estado rápido (nmcli)", "searchTerms": ["nmcli", "Network status", "IP"], "action": "konsole --hold -e bash -lc 'nmcli device status; echo; nmcli -t -f ACTIVE,SSID,SIGNAL dev wifi'" },
+
+  "setup.audio": { "icon": "", "iconName": "audio-volume-high-symbolic", "label": "Audio y micrófono", "searchTerms": ["Audio", "Sound", "Volume", "PulseAudio", "PipeWire"], "action": "systemsettings kcm_pulseaudio" },
+  "setup.bluetooth": { "icon": "󰂯", "iconName": "preferences-system-bluetooth-symbolic", "label": "Bluetooth", "searchTerms": ["Bluetooth", "Devices"], "action": "systemsettings kcm_bluetooth" },
+
+  "setup.power": { "icon": "󰓅", "iconName": "preferences-system-power-management-symbolic", "label": "Energía", "searchTerms": ["Power", "Profiles", "Energy"] },
+  "setup.power.profile": { "icon": "󰓅", "label": "Perfil de energía activo", "searchTerms": ["Power profile", "Performance", "Balanced"], "provider": "powerprofiles" },
+  "setup.power.settings": { "icon": "", "label": "Preferencias de energía KDE", "searchTerms": ["Power settings", "Sleep", "Screen energy"], "action": "systemsettings kcm_powerdevilprofilesconfig" },
+
+  "setup.users": { "icon": "󰀄", "iconName": "system-users-symbolic", "label": "Cuentas de usuario", "searchTerms": ["Users", "Account", "Avatar"], "action": "systemsettings kcm_users" },
+
+  "setup.config": { "icon": "", "label": "Archivos de configuración", "searchTerms": ["Config", "Dotfiles", "Edit"] },
+  "setup.config.user-menu": { "icon": "󰌌", "label": "Personalizar este menú (menu.jsonc)", "description": "Abrir ~/.config/plasma-command-menu/menu.jsonc", "searchTerms": ["User menu", "Customize menu", "JSONC"], "action": "internal:open-user-menu" },
+  "setup.config.reload": { "icon": "", "label": "Recargar menú ahora", "searchTerms": ["Reload menu", "Refresh"], "action": "internal:reload-menu" },
+  "setup.config.kdeglobals": { "icon": "", "label": "Editar kdeglobals", "searchTerms": ["kdeglobals", "KDE config"], "action": "kate \"$HOME/.config/kdeglobals\"" },
+  "setup.config.fish": { "icon": "", "label": "Editar Fish (config.fish)", "searchTerms": ["Fish", "Shell config"], "when": "[[ -f $HOME/.config/fish/config.fish ]]", "action": "kate \"$HOME/.config/fish/config.fish\"" },
+  "setup.config.alacritty": { "icon": "", "label": "Editar Alacritty", "searchTerms": ["Alacritty", "Terminal config"], "when": "[[ -f $HOME/.config/alacritty/alacritty.toml ]]", "action": "kate \"$HOME/.config/alacritty/alacritty.toml\"" },
+
+  // 6. Instalar (pacman / yay / flatpak en Konsole)
+  "install.package": { "icon": "󰣇", "label": "Paquete oficial (pacman)", "searchTerms": ["Install package", "pacman", "Arch"], "action": "konsole --hold -e bash -lc 'read -rp \"Nombre del paquete pacman a instalar: \" pkg && [[ -n $pkg ]] && sudo pacman -S \"$pkg\"'" },
+  "install.aur": { "icon": "󰣇", "label": "Paquete AUR (yay)", "searchTerms": ["Install AUR", "yay"], "action": "konsole --hold -e bash -lc 'read -rp \"Nombre del paquete AUR a instalar: \" pkg && [[ -n $pkg ]] && yay -S \"$pkg\"'" },
+  "install.flatpak": { "icon": "", "label": "Aplicación Flatpak", "searchTerms": ["Install Flatpak", "Flathub"], "action": "konsole --hold -e bash -lc 'read -rp \"Buscar/instalar Flatpak (ID o nombre): \" pkg && [[ -n $pkg ]] && flatpak install \"$pkg\"'" },
+
+  "install.font": { "icon": "", "label": "Fuentes Nerd", "searchTerms": ["Fonts", "Nerd Fonts"] },
+  "install.font.cascadia": { "icon": "", "label": "Cascadia Mono Nerd", "searchTerms": ["Cascadia", "Caskaydia"], "disabled": "pacman -Qq ttf-cascadia-mono-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-cascadia-mono-nerd" },
+  "install.font.jetbrains": { "icon": "", "label": "JetBrains Mono Nerd", "searchTerms": ["JetBrains Mono"], "disabled": "pacman -Qq ttf-jetbrains-mono-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-jetbrains-mono-nerd" },
+  "install.font.fira": { "icon": "", "label": "Fira Code Nerd", "searchTerms": ["Fira Code"], "disabled": "pacman -Qq ttf-firacode-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-firacode-nerd" },
+  "install.font.meslo": { "icon": "", "label": "Meslo LG Nerd", "searchTerms": ["Meslo"], "disabled": "pacman -Qq ttf-meslo-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-meslo-nerd" },
+  "install.font.hack": { "icon": "", "label": "Hack Nerd Font", "searchTerms": ["Hack"], "disabled": "pacman -Qq ttf-hack-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-hack-nerd" },
+  "install.font.iosevka": { "icon": "", "label": "Iosevka Nerd Font", "searchTerms": ["Iosevka"], "disabled": "pacman -Qq ttf-iosevka-nerd >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ttf-iosevka-nerd" },
+
+  "install.development": { "icon": "", "label": "Desarrollo", "searchTerms": ["Development", "Programming", "Dev tools"] },
+  "install.development.nodejs": { "icon": "󰎙", "label": "Node.js + npm", "searchTerms": ["NodeJS", "npm", "JavaScript"], "disabled": "pacman -Qq nodejs >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S nodejs npm" },
+  "install.development.uv": { "icon": "", "label": "Python (uv)", "searchTerms": ["Python", "uv"], "disabled": "pacman -Qq uv >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S uv" },
+  "install.development.rust": { "icon": "", "label": "Rust (rustup)", "searchTerms": ["Rust", "Cargo"], "disabled": "pacman -Qq rustup >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S rustup" },
+  "install.development.go": { "icon": "", "label": "Go", "searchTerms": ["Golang"], "disabled": "pacman -Qq go >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S go" },
+  "install.development.docker": { "icon": "", "label": "Docker + Compose", "searchTerms": ["Docker", "Containers"], "disabled": "pacman -Qq docker >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S docker docker-compose" },
+  "install.development.lazygit": { "icon": "󰊢", "label": "Lazygit", "searchTerms": ["Lazygit", "Git TUI"], "disabled": "pacman -Qq lazygit >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S lazygit" },
+  "install.development.tmux": { "icon": "", "label": "Tmux", "searchTerms": ["Tmux", "Multiplexer"], "disabled": "pacman -Qq tmux >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S tmux" },
+  "install.development.mise": { "icon": "󰏗", "label": "Mise", "searchTerms": ["Mise", "Version manager"], "disabled": "pacman -Qq mise >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S mise" },
+
+  "install.editor": { "icon": "󰷈", "label": "Editores", "searchTerms": ["Editor", "IDE"] },
+  "install.editor.neovim": { "icon": "", "label": "Neovim", "searchTerms": ["Neovim", "nvim"], "disabled": "pacman -Qq neovim >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S neovim" },
+  "install.editor.vscode": { "icon": "󰨞", "label": "VS Code", "searchTerms": ["Visual Studio Code", "VSCode"], "disabled": "pacman -Qq visual-studio-code-bin >/dev/null 2>&1", "action": "konsole --hold -e yay -S visual-studio-code-bin" },
+  "install.editor.zed": { "icon": "", "label": "Zed", "searchTerms": ["Zed editor"], "disabled": "pacman -Qq zed >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S zed" },
+  "install.editor.helix": { "icon": "", "label": "Helix", "searchTerms": ["Helix editor"], "disabled": "pacman -Qq helix >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S helix" },
+
+  "install.browser": { "icon": "󰖟", "label": "Navegadores", "searchTerms": ["Browser", "Web"] },
+  "install.browser.firefox": { "icon": "󰈹", "label": "Firefox", "searchTerms": ["Firefox"], "disabled": "pacman -Qq firefox >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S firefox" },
+  "install.browser.chromium": { "icon": "", "label": "Chromium", "searchTerms": ["Chromium"], "disabled": "pacman -Qq chromium >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S chromium" },
+  "install.browser.vivaldi": { "icon": "󰖟", "label": "Vivaldi", "searchTerms": ["Vivaldi"], "disabled": "pacman -Qq vivaldi >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S vivaldi" },
+
+  "install.terminal": { "icon": "", "label": "Terminales", "searchTerms": ["Terminal"] },
+  "install.terminal.ghostty": { "icon": "", "label": "Ghostty", "searchTerms": ["Ghostty"], "disabled": "pacman -Qq ghostty >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ghostty" },
+  "install.terminal.kitty": { "icon": "", "label": "Kitty", "searchTerms": ["Kitty"], "disabled": "pacman -Qq kitty >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S kitty" },
+  "install.terminal.foot": { "icon": "", "label": "Foot", "searchTerms": ["Foot"], "disabled": "pacman -Qq foot >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S foot" },
+
+  "install.ai": { "icon": "󰚩", "label": "Herramientas IA", "searchTerms": ["AI", "LLM", "Agents"] },
+  "install.ai.ollama": { "icon": "󰚩", "label": "Ollama", "searchTerms": ["Ollama", "Local LLM"], "disabled": "pacman -Qq ollama >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S ollama" },
+  "install.ai.opencode": { "icon": "󰚩", "label": "OpenCode", "searchTerms": ["OpenCode"], "disabled": "pacman -Qq opencode >/dev/null 2>&1", "action": "konsole --hold -e yay -S opencode" },
+
+  "install.gaming": { "icon": "󰊗", "label": "Gaming", "searchTerms": ["Gaming", "Games"] },
+  "install.gaming.steam": { "icon": "", "label": "Steam", "searchTerms": ["Steam"], "disabled": "pacman -Qq steam >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S steam" },
+  "install.gaming.lutris": { "icon": "󰊗", "label": "Lutris", "searchTerms": ["Lutris"], "disabled": "pacman -Qq lutris >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S lutris" },
+  "install.gaming.heroic": { "icon": "󰊗", "label": "Heroic Games Launcher", "searchTerms": ["Heroic", "Epic", "GOG"], "disabled": "pacman -Qq heroic-games-launcher-bin >/dev/null 2>&1", "action": "konsole --hold -e yay -S heroic-games-launcher-bin" },
+  "install.gaming.mangohud": { "icon": "󰍛", "label": "MangoHud + GameMode", "searchTerms": ["MangoHud", "GameMode"], "disabled": "pacman -Qq mangohud >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -S mangohud gamemode" },
+
+  "install.webapp": { "icon": "", "label": "Crear Web App (Brave)", "description": "Genera un acceso .desktop independiente", "searchTerms": ["Web App", "PWA", "Brave"], "action": "konsole --hold -e bash -lc 'read -rp \"Nombre de la Web App: \" name && read -rp \"URL (https://...): \" url && slug=$(echo \"$name\" | tr \"[:upper:] \" \"[:lower:]-\" | tr -cd \"a-z0-9-\") && cat > \"$HOME/.local/share/applications/webapp-${slug}.desktop\" <<EOF\n[Desktop Entry]\nName=$name\nExec=brave --app=$url\nTerminal=false\nType=Application\nIcon=applications-internet\nCategories=Network;\nEOF\necho \"Creada en ~/.local/share/applications/webapp-${slug}.desktop\"'" },
+
+  // 7. Desinstalar (Remove)
+  "remove.package": { "icon": "󰣇", "label": "Paquete (pacman / yay)", "searchTerms": ["Remove package", "Uninstall", "pacman"], "action": "konsole --hold -e bash -lc 'read -rp \"Nombre del paquete a desinstalar: \" pkg && [[ -n $pkg ]] && sudo pacman -Rns \"$pkg\"'" },
+  "remove.flatpak": { "icon": "", "label": "Aplicación Flatpak", "searchTerms": ["Remove Flatpak"], "action": "konsole --hold -e bash -lc 'flatpak list --app --columns=application,name; echo; read -rp \"ID Flatpak a desinstalar: \" app && [[ -n $app ]] && flatpak uninstall \"$app\"'" },
+  "remove.orphans": { "icon": "󰃢", "label": "Limpiar paquetes huérfanos", "searchTerms": ["Orphans", "Clean", "Autoremove"], "when": "[[ -n $(pacman -Qdtq 2>/dev/null) ]]", "action": "konsole --hold -e bash -lc 'sudo pacman -Rns $(pacman -Qdtq)'" },
+  "remove.cache": { "icon": "󰃢", "label": "Limpiar caché de paquetes (yay -Sc)", "searchTerms": ["Clean cache", "Pacman cache"], "action": "konsole --hold -e yay -Sc" },
+
+  "remove.development": { "icon": "", "label": "Desarrollo", "searchTerms": ["Remove development"] },
+  "remove.development.nodejs": { "icon": "󰎙", "label": "Node.js", "when": "pacman -Qq nodejs >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns nodejs" },
+  "remove.development.uv": { "icon": "", "label": "Python (uv)", "when": "pacman -Qq uv >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns uv" },
+  "remove.development.rust": { "icon": "", "label": "Rust (rustup)", "when": "pacman -Qq rustup >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns rustup" },
+  "remove.development.go": { "icon": "", "label": "Go", "when": "pacman -Qq go >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns go" },
+  "remove.development.docker": { "icon": "", "label": "Docker", "when": "pacman -Qq docker >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns docker docker-compose" },
+  "remove.development.lazygit": { "icon": "󰊢", "label": "Lazygit", "when": "pacman -Qq lazygit >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns lazygit" },
+  "remove.development.tmux": { "icon": "", "label": "Tmux", "when": "pacman -Qq tmux >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns tmux" },
+
+  "remove.editor": { "icon": "󰷈", "label": "Editores", "searchTerms": ["Remove editor"] },
+  "remove.editor.neovim": { "icon": "", "label": "Neovim", "when": "pacman -Qq neovim >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns neovim" },
+  "remove.editor.vscode": { "icon": "󰨞", "label": "VS Code", "when": "pacman -Qq visual-studio-code-bin >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns visual-studio-code-bin" },
+  "remove.editor.zed": { "icon": "", "label": "Zed", "when": "pacman -Qq zed >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns zed" },
+  "remove.editor.helix": { "icon": "", "label": "Helix", "when": "pacman -Qq helix >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns helix" },
+
+  "remove.browser": { "icon": "󰖟", "label": "Navegadores", "searchTerms": ["Remove browser"] },
+  "remove.browser.firefox": { "icon": "󰈹", "label": "Firefox", "when": "pacman -Qq firefox >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns firefox" },
+  "remove.browser.chromium": { "icon": "", "label": "Chromium", "when": "pacman -Qq chromium >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns chromium" },
+  "remove.browser.vivaldi": { "icon": "󰖟", "label": "Vivaldi", "when": "pacman -Qq vivaldi >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns vivaldi" },
+
+  "remove.terminal": { "icon": "", "label": "Terminales", "searchTerms": ["Remove terminal"] },
+  "remove.terminal.ghostty": { "icon": "", "label": "Ghostty", "when": "pacman -Qq ghostty >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns ghostty" },
+  "remove.terminal.kitty": { "icon": "", "label": "Kitty", "when": "pacman -Qq kitty >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns kitty" },
+  "remove.terminal.foot": { "icon": "", "label": "Foot", "when": "pacman -Qq foot >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns foot" },
+
+  "remove.gaming": { "icon": "󰊗", "label": "Gaming", "searchTerms": ["Remove gaming"] },
+  "remove.gaming.steam": { "icon": "", "label": "Steam", "when": "pacman -Qq steam >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns steam" },
+  "remove.gaming.lutris": { "icon": "󰊗", "label": "Lutris", "when": "pacman -Qq lutris >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns lutris" },
+  "remove.gaming.heroic": { "icon": "󰊗", "label": "Heroic Games Launcher", "when": "pacman -Qq heroic-games-launcher-bin >/dev/null 2>&1", "action": "konsole --hold -e sudo pacman -Rns heroic-games-launcher-bin" },
+
+  // 8. Actualizar (Update)
+  "update.system": { "icon": "", "iconName": "system-software-update-symbolic", "label": "Actualizar todo (yay + Flatpak)", "searchTerms": ["Update all", "System upgrade", "yay"], "action": "konsole --hold -e bash -lc 'yay -Syu && flatpak update'" },
+  "update.pacman": { "icon": "󰣇", "label": "Solo repositorios oficiales (pacman -Syu)", "searchTerms": ["Update pacman", "Arch upgrade"], "action": "konsole --hold -e sudo pacman -Syu" },
+  "update.flatpak": { "icon": "", "label": "Aplicaciones Flatpak", "searchTerms": ["Update Flatpak"], "action": "konsole --hold -e flatpak update" },
+  "update.firmware": { "icon": "", "label": "Firmware (fwupdmgr)", "searchTerms": ["Firmware", "BIOS", "fwupd"], "action": "konsole --hold -e bash -lc 'fwupdmgr refresh && fwupdmgr get-updates && fwupdmgr update'" },
+  "update.kernels": { "icon": "", "label": "Kernels instalados", "searchTerms": ["Kernel", "Linux"], "provider": "kernels" },
+  "update.restart": { "icon": "", "label": "Reiniciar servicios / hardware", "title": "Reiniciar", "searchTerms": ["Restart", "Process", "Hardware", "Services"] },
+  "update.restart.plasma": { "icon": "", "label": "Plasma Shell", "searchTerms": ["Restart plasmashell", "Shell"], "action": "systemctl --user restart plasma-plasmashell.service" },
+  "update.restart.audio": { "icon": "", "label": "Audio (PipeWire)", "searchTerms": ["Restart audio", "PipeWire", "WirePlumber"], "action": "systemctl --user restart pipewire pipewire-pulse wireplumber && notify-send 'Command Menu' 'Audio reiniciado'" },
+  "update.restart.network": { "icon": "󱚾", "label": "Red (NetworkManager)", "searchTerms": ["Restart Wi-Fi", "NetworkManager"], "action": "pkexec systemctl restart NetworkManager" },
+  "update.restart.bluetooth": { "icon": "󰂯", "label": "Bluetooth", "searchTerms": ["Restart Bluetooth"], "action": "pkexec systemctl restart bluetooth" },
+  "update.timezone": { "icon": "", "label": "Fecha, hora y zona horaria", "searchTerms": ["Timezone", "Clock"], "action": "systemsettings kcm_clock" },
+  "update.time": { "icon": "", "label": "Sincronizar reloj NTP", "searchTerms": ["Time sync", "NTP"], "action": "konsole --hold -e bash -lc 'pkexec timedatectl set-ntp true && timedatectl status'" },
+  "update.password": { "icon": "", "label": "Cambiar contraseña de usuario", "searchTerms": ["Password", "passwd"], "action": "konsole --hold -e passwd" },
+
+  // 9. Acerca de (About)
+  "about.fastfetch": { "icon": "", "iconName": "utilities-terminal", "label": "Resumen en terminal (fastfetch)", "searchTerms": ["Fastfetch", "Neofetch", "Hardware info"], "action": "konsole --hold -e fastfetch" },
+  "about.kinfocenter": { "icon": "", "iconName": "kinfocenter", "label": "Centro de información de KDE", "searchTerms": ["KInfoCenter", "System info", "About"], "action": "kinfocenter" },
+
+  // 10. Sistema (System)
+  "system.lock": { "icon": "", "iconName": "system-lock-screen-symbolic", "label": "Bloquear sesión", "searchTerms": ["Lock", "Lock screen"], "action": "loginctl lock-session" },
+  "system.suspend": { "icon": "󰒲", "iconName": "system-suspend-symbolic", "label": "Suspender", "searchTerms": ["Suspend", "Sleep"], "action": "systemctl suspend" },
+  "system.hibernate": { "icon": "󰤁", "iconName": "system-suspend-hibernate-symbolic", "label": "Hibernar", "searchTerms": ["Hibernate"], "when": "internal:can-hibernate", "action": "systemctl hibernate" },
+  "system.logout": { "icon": "󰍃", "iconName": "system-log-out-symbolic", "label": "Cerrar sesión", "searchTerms": ["Logout", "Sign out"], "action": "qdbus6 org.kde.Shutdown /Shutdown logout" },
+  "system.reboot": { "icon": "󰜉", "iconName": "system-reboot-symbolic", "label": "Reiniciar equipo", "searchTerms": ["Reboot", "Restart computer"], "action": "qdbus6 org.kde.Shutdown /Shutdown logoutAndReboot" },
+  "system.shutdown": { "icon": "󰐥", "iconName": "system-shutdown-symbolic", "label": "Apagar equipo", "searchTerms": ["Shutdown", "Power off"], "action": "qdbus6 org.kde.Shutdown /Shutdown logoutAndShutdown" }
+}
