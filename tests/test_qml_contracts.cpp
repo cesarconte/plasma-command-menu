@@ -83,6 +83,18 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
         QVERIFY2(leaf || parentsWithChildren.contains(item.id),
                  qPrintable(QStringLiteral("Empty container entry: %1").arg(item.id)));
     }
+
+    // Seguridad: la activación sin contraseña solo vía pkexec al helper
+    // root-owned (/usr/libexec); ninguna acción escribe en sudoers directamente
+    // (un helper de usuario modificable + pkexec sería root arbitrario).
+    QCOMPARE(tree.items.value(QStringLiteral("setup.security.passwordless-sudo")).action,
+             QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle enable-sudo"));
+    QCOMPARE(tree.items.value(QStringLiteral("setup.security.passwordless-login")).action,
+             QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle enable-autologin"));
+    for (const MenuItem &item : *parsed) {
+        QVERIFY2(!item.action.contains(QStringLiteral("sudoers.d")),
+                 qPrintable(QStringLiteral("Direct sudoers write in entry %1").arg(item.id)));
+    }
 }
 
 void TestQmlContracts::allQmlAndConfigFilesExistWithExpectedModuleUri()
