@@ -62,6 +62,7 @@ void TestMenuParser::parseAndMergeMenuHierarchy()
 
     const MenuTree tree = mergeMenuSources(*defaults, *user);
     QVERIFY(tree.items.contains(QStringLiteral("root")));
+    QCOMPARE(tree.items.value(QStringLiteral("root")).label, QStringLiteral("Ir…"));
     QVERIFY(!tree.items.contains(QStringLiteral("setup.hidden")));
     QCOMPARE(tree.items.value(QStringLiteral("setup.audio")).label, QStringLiteral("Sonido personalizado"));
     QCOMPARE(tree.items.value(QStringLiteral("setup.audio")).action, QStringLiteral("systemsettings kcm_pulseaudio"));

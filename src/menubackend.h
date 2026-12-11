@@ -114,7 +114,7 @@ private:
     GuardResults m_guards;
 
     QString m_activeMenu = QStringLiteral("root");
-    QString m_activeTitle = QStringLiteral("Command Menu");
+    QString m_activeTitle = QStringLiteral("Ir…");
     QString m_breadcrumb;
     QStringList m_navStack;
     QString m_filterText;

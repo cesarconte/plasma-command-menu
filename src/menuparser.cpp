@@ -358,7 +358,7 @@ MenuTree mergeMenuSources(const QVector<MenuItem> &defaults,
         MenuItem root;
         root.id = QStringLiteral("root");
         root.kind = QStringLiteral("menu");
-        root.label = rootLabel.isEmpty() ? QStringLiteral("Command Menu") : rootLabel;
+        root.label = rootLabel.isEmpty() ? QStringLiteral("Ir…") : rootLabel;
         root.title = root.label;
         tree.items.insert(root.id, root);
         tree.itemOrder.prepend(root.id);
@@ -593,7 +593,7 @@ QString buildGuardScript(const QVector<MenuItem> &items)
         return QString();
     }
 
-    return QStringLiteral("#!/usr/bin/env bash\n") + checks.join(QLatin1Char('\n')) + QLatin1Char('\n');
+    return QStringLiteral("# shell portable (bash/zsh): eval + printf\n") + checks.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 
 GuardResults parseGuardOutput(const QString &stdoutText)

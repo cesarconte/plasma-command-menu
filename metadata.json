@@ -12,7 +12,8 @@
         "EnabledByDefault": true,
         "Icon": "view-list-tree-symbolic",
         "Id": "org.cesar.commandmenu",
-        "Name": "Command Menu",
+        "Name": "Menú de comandos",
+        "Name[es]": "Menú de comandos",
         "Version": "0.1",
         "Website": "https://github.com/cesarconte/plasma-command-menu"
     },

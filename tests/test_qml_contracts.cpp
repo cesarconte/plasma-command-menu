@@ -32,23 +32,41 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
     QVERIFY(menuFile.open(QIODevice::ReadOnly | QIODevice::Text));
     const auto parsed = parseMenuJsonc(QString::fromUtf8(menuFile.readAll()));
     QVERIFY(parsed.has_value());
-    QVERIFY(parsed->size() >= 70);
+    QVERIFY(parsed->size() >= 250);
 
     const MenuTree tree = mergeMenuSources(*parsed, {});
+    // Raíz de Omarchy 4.6.1 (About ya no es raíz: vive bajo System).
     const QStringList expectedSections = {
         QStringLiteral("apps"),
-        QStringLiteral("learn"),
         QStringLiteral("appearance"),
         QStringLiteral("trigger"),
         QStringLiteral("setup"),
         QStringLiteral("install"),
         QStringLiteral("remove"),
         QStringLiteral("update"),
-        QStringLiteral("about"),
+        QStringLiteral("learn"),
         QStringLiteral("system")
     };
     for (const QString &sec : expectedSections) {
         QVERIFY2(tree.items.contains(sec), qPrintable(QStringLiteral("Missing root section: ") + sec));
+    }
+    QCOMPARE(tree.items.value(QStringLiteral("root")).label, QStringLiteral("Ir…"));
+    QVERIFY(tree.items.contains(QStringLiteral("system.about")));
+
+    // Contrato de shell: sin helpers de Omarchy (no existen en CachyOS) y sin
+    // fijar bash (el backend ejecuta con $SHELL; en este equipo, zsh).
+    const QStringList forbiddenActions = {
+        QStringLiteral("omarchy-shell"), QStringLiteral("omarchy-menu"), QStringLiteral("omarchy-pkg"),
+        QStringLiteral("omarchy-launch"), QStringLiteral("omarchy-toggle"), QStringLiteral("omarchy-bar"),
+        QStringLiteral("omarchy-dock"), QStringLiteral("omarchy-hyprland"), QStringLiteral("bash -lc"),
+        QStringLiteral("read -rp"), QStringLiteral("compgen")
+    };
+    for (const MenuItem &item : *parsed) {
+        for (const QString &bad : forbiddenActions) {
+            QVERIFY2(!item.action.contains(bad) && !item.when.contains(bad)
+                         && !item.checked.contains(bad) && !item.disabled.contains(bad),
+                     qPrintable(QStringLiteral("Forbidden '%1' in entry %2").arg(bad, item.id)));
+        }
     }
 }
 

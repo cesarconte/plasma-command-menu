@@ -190,7 +190,7 @@ PlasmaCore.Dialog {
                     level: 4
                     elide: Text.ElideRight
                     text: {
-                        if (!dialogRoot.backend) return "Command Menu";
+                        if (!dialogRoot.backend) return "Ir…";
                         if (searchField.text.trim().length > 0) return "Buscar en todo el menú";
                         return dialogRoot.backend.breadcrumb.length > 0
                             ? dialogRoot.backend.breadcrumb

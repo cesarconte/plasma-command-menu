@@ -32,7 +32,7 @@ Item {
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "Command Menu"
+    Accessible.name: "Menú de comandos"
     Accessible.description: "Abrir o cerrar el menú jerárquico de comandos"
     Accessible.onPressAction: {
         if (compactRoot.launcher) {

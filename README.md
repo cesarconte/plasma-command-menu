@@ -1,19 +1,22 @@
-# Command Menu para KDE Plasma 6
+# Menú de comandos para KDE Plasma 6
 
-Plasmoid nativo de KDE Plasma 6 (`org.cesar.commandmenu`) con menú jerárquico de comandos, acciones rápidas y lanzador de aplicaciones para **CachyOS + KDE Plasma 6 (Wayland)**, diálogo flotante centrado en pantalla, búsqueda instantánea bilingüe (español + inglés) y definición extensible en JSONC.
+Plasmoid nativo de KDE Plasma 6 (`org.cesar.commandmenu`, nombre visible «Menú de comandos») con menú jerárquico de comandos, acciones rápidas y lanzador de aplicaciones para **CachyOS + KDE Plasma 6 (Wayland)**, diálogo flotante centrado en pantalla, búsqueda instantánea bilingüe (español + inglés) y definición extensible en JSONC.
+
+La estructura y el orden siguen a Omarchy 4.6.1 (`default/omarchy/omarchy-menu.jsonc` del repositorio de la distribución), adaptando cada entrada a KDE/CachyOS. En la raíz, el título es «Ir…» (el «Go…» de Omarchy en español), igual que en el original. Las 157 entradas de Omarchy sin equivalente en CachyOS/KDE se omiten y están listadas, con el motivo, en [`docs/entradas-omarchy-no-adaptadas.md`](docs/entradas-omarchy-no-adaptadas.md) para decidir caso por caso.
+
+El backend ejecuta acciones y guardas con tu shell de inicio (`$SHELL`; en este equipo, **zsh**, no bash). Los scripts del menú están escritos en sintaxis portable bash/zsh (`printf` + `read -r`, `find` en lugar de `compgen`, `while … read` en lugar de `for x in $(…)`).
 
 ## Características
 
 - **Ventana centrada en pantalla** (`PlasmaCore.Dialog` flotante) o anclada al botón del panel desde la configuración.
-- **10 secciones integradas para KDE / CachyOS**:
+- **9 secciones en raíz (Omarchy 4.6.1)**, con extras propios de KDE/CachyOS:
   - **Aplicaciones**: catálogo nativo (`KApplicationTrader`) + KRunner.
+  - **Apariencia**: tema global y esquema de color (`plasma-apply-lookandfeel`/`-colorscheme`), fondo, iconos, cursores, fuentes y animaciones de KWin.
+  - **Acciones rápidas**: interruptores por D-Bus (*Mantener pantalla despierta*, *No molestar*, *Luz nocturna*), recordatorios (backend de `org.cesar.omarchyindicators`, si está instalado), emojis (`plasma-emojier`), portapapeles (Klipper), capturas/grabación con OCR y QR (`spectacle`, `tesseract`, `zbarimg`), KDE Connect, LocalSend (si está instalado) y `btop`.
+  - **Configuración**: predeterminados de navegador/terminal/editor, módulos `systemsettings` (pantallas, atajos, teclado, ratón, idioma, red/DNS, audio, Bluetooth, perfiles de energía `powerprofilesctl`, usuarios) y seguridad (SSHD, agente SSH, Docker sin sudo si procede).
+  - **Instalar / Desinstalar / Actualizar**: `pacman`, `yay`, `flatpak`, agentes IA y servicios, fuentes Nerd, temas/fondos/iconos desde git, Web Apps y TUI con Brave/Konsole, gaming, firmware (`fwupdmgr`), kernels instalados y reinicio de servicios.
   - **Aprender**: atajos de Plasma y documentación (CachyOS, Arch Wiki, KDE, Bash, Kate, Neovim, Tmux).
-  - **Apariencia**: esquemas de color (`plasma-apply-colorscheme`), temas globales (`plasma-apply-lookandfeel`), fondo, iconos, cursores, fuentes y animaciones de KWin.
-  - **Acciones rápidas**: interruptores por D-Bus (*Mantener pantalla despierta*, *No molestar*, *Luz nocturna*), emojis (`plasma-emojier`), portapapeles (Klipper), capturas/grabación (`spectacle`), KDE Connect y `btop`.
-  - **Configuración**: módulos `systemsettings` (pantallas, atajos, teclado, ratón, idioma, red/cortafuegos, audio, Bluetooth, perfiles de energía `powerprofilesctl`, usuarios).
-  - **Instalar / Desinstalar / Actualizar**: `pacman`, `yay`, `flatpak`, fuentes Nerd, Web Apps con Brave, firmware (`fwupdmgr`), kernels instalados y reinicio de servicios.
-  - **Acerca de / Sistema**: `fastfetch`, `kinfocenter`, bloqueo, suspensión, hibernación, cierre de sesión, reinicio y apagado nativos de KDE.
-- **Extensible sin recompilar**: crea o edita `~/.config/plasma-command-menu/menu.jsonc` y los cambios se recargan automáticamente.
+  - **Sistema**: acerca de (fastfetch/KInfoCenter), bloqueo, suspensión, hibernación, instantáneas de Limine (`limine-snapper`), reinicio (también a la BIOS si hay UEFI), cierre de sesión y apagado nativos de KDE.
 
 ## Atajos dentro del menú
 
@@ -23,11 +26,11 @@ Plasmoid nativo de KDE Plasma 6 (`org.cesar.commandmenu`) con menú jerárquico 
 - `Esc`: limpiar búsqueda → volver atrás → cerrar menú.
 - `Ctrl+R`: recargar `menu.jsonc`.
 - **Clic central en el icono del panel**: abre `konsole` (configurable).
-- **Clic derecho en el icono del panel**: abre el menú contextual de Plasma (**Configurar Command Menu…**, editar menú de usuario, recargar).
+- **Clic derecho en el icono del panel**: abre el menú contextual de Plasma (**Configurar Menú de comandos…**, editar menú de usuario, recargar).
 
 ## Atajos globales para abrir el menú
 
-1. **Atajo nativo del plasmoid (recomendado)**: clic derecho sobre el icono en el panel → **Configurar Command Menu…** → **Atajos de teclado** y asigna la combinación deseada (por ejemplo `Meta+Alt+Space`).
+1. **Atajo nativo del plasmoid (recomendado)**: clic derecho sobre el icono en el panel → **Configurar Menú de comandos…** → **Atajos de teclado** y asigna la combinación deseada (por ejemplo `Meta+Alt+Space`).
 2. **Atajo por D-Bus (incluye apertura directa de submenús)**: desde *Preferencias del Sistema → Atajos → Añadir nuevo → Orden o guion* puedes usar:
    - Alternar menú: `qdbus6 org.cesar.commandmenu /Menu toggle`
    - Abrir un submenú concreto: `qdbus6 org.cesar.commandmenu /Menu open appearance` (o `trigger`, `setup`, `system`, etc.)
@@ -44,4 +47,6 @@ Instalar en `/usr`:
 ./scripts/install.sh
 ```
 
-Después, en el panel de KDE Plasma: **Clic derecho en el panel → Añadir o gestionar widgets → Command Menu**. Puedes asignarle un atajo global (por ejemplo `Meta+Alt+Space`) desde **Configurar Command Menu → Atajos de teclado**.
+Después, en el panel de KDE Plasma: **Clic derecho en el panel → Añadir o gestionar widgets → Menú de comandos**. Puedes asignarle un atajo global (por ejemplo `Meta+Alt+Space`) desde **Configurar Menú de comandos → Atajos de teclado**.
+
+El Id interno (`org.cesar.commandmenu`), el módulo QML y el nombre en D-Bus no cambian al renombrar el widget, para no romper tu panel ni tus atajos.

@@ -35,7 +35,7 @@ PlasmoidItem {
     Plasmoid.status: menuOpen
         ? PlasmaCore.Types.RequiresAttentionStatus
         : PlasmaCore.Types.PassiveStatus
-    toolTipMainText: "Command Menu"
+    toolTipMainText: "Menú de comandos"
     toolTipSubText: "Clic izquierdo: menú · Clic central: terminal · Clic derecho: configurar"
 
     function noteMenuDeactivated() {

@@ -32,7 +32,7 @@ KCM.SimpleKCM {
             id: iconButton
 
             Kirigami.FormData.label: "Icono del panel:"
-            Accessible.name: "Configurar icono de Command Menu"
+            Accessible.name: "Configurar icono del Menú de comandos"
 
             implicitWidth: previewFrame.width + Kirigami.Units.smallSpacing * 2
             implicitHeight: previewFrame.height + Kirigami.Units.smallSpacing * 2

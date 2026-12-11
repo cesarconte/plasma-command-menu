@@ -14,6 +14,7 @@
 #include <QDBusVariant>
 #include <QDesktopServices>
 #include <QDir>
+#include <QProcessEnvironment>
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
@@ -32,6 +33,14 @@ QString stripFileScheme(const QString &pathOrUrl)
         return QUrl(pathOrUrl).toLocalFile();
     }
     return pathOrUrl;
+}
+
+// Shell del usuario ($SHELL; zsh en este equipo) en lugar de fijar bash:
+// las acciones y guardas de menu.jsonc están escritas en sintaxis portable.
+QString userShell()
+{
+    const QString shell = QProcessEnvironment::systemEnvironment().value(QStringLiteral("SHELL"));
+    return shell.isEmpty() ? QStringLiteral("/bin/bash") : shell;
 }
 
 QString readTextFile(const QString &path)
@@ -243,12 +252,12 @@ void MenuBackend::loadMenuFiles()
 
 void MenuBackend::rebuildTree()
 {
-    m_tree = mergeMenuSources(m_defaultItems, m_userItems, QStringLiteral("Command Menu"));
+    m_tree = mergeMenuSources(m_defaultItems, m_userItems, QStringLiteral("Ir…"));
 }
 
 void MenuBackend::updateActiveHeader()
 {
-    QString title = QStringLiteral("Command Menu");
+    QString title = QStringLiteral("Ir…");
     if (m_activeMenu != QStringLiteral("root") && m_tree.items.contains(m_activeMenu)) {
         const MenuItem &entry = m_tree.items.value(m_activeMenu);
         title = entry.title.isEmpty() ? entry.label : entry.title;
@@ -467,7 +476,7 @@ void MenuBackend::runGuardsAsync()
         m_guardProc = nullptr;
         rebuildDisplayRows();
     });
-    m_guardProc->start(QStringLiteral("bash"), {QStringLiteral("-c"), script});
+    m_guardProc->start(userShell(), {QStringLiteral("-c"), script});
 }
 
 void MenuBackend::ensureProviderLoaded(const QString &menuId)
@@ -638,11 +647,11 @@ void MenuBackend::startNextProvider()
                 row.checked = QStringLiteral("internal:true");
             }
             if (keyDone == QStringLiteral("kernels")) {
-                row.action = QStringLiteral("konsole --hold -e bash -lc 'uname -a; echo; pacman -Qi %1'").arg(opt.id);
+                row.action = QStringLiteral("konsole --hold -e %1 -lc 'uname -a; echo; pacman -Qi %2'").arg(userShell(), opt.id);
             } else if (keyDone == QStringLiteral("fonts")) {
                 QString quoted = opt.id;
                 quoted.replace(QLatin1Char('\''), QStringLiteral("'\"'\"'"));
-                row.action = QStringLiteral("printf '%s' '%1' | wl-copy && notify-send 'Command Menu' 'Fuente copiada: %1'").arg(quoted);
+                row.action = QStringLiteral("printf '%s' '%1' | wl-copy && notify-send 'Menú de comandos' 'Fuente copiada: %1'").arg(quoted);
             } else {
                 QString quoted = opt.id;
                 quoted.replace(QLatin1Char('\''), QStringLiteral("'\"'\"'"));
@@ -667,7 +676,7 @@ void MenuBackend::startNextProvider()
         startNextProvider();
     });
 
-    m_providerProc->start(QStringLiteral("bash"), {QStringLiteral("-lc"), cmd});
+    m_providerProc->start(userShell(), {QStringLiteral("-lc"), cmd});
 }
 
 void MenuBackend::activateRow(int index)
@@ -756,7 +765,7 @@ void MenuBackend::runCommand(const QString &command)
     if (command.trimmed().isEmpty()) {
         return;
     }
-    QProcess::startDetached(QStringLiteral("bash"), {QStringLiteral("-lc"), command});
+    QProcess::startDetached(userShell(), {QStringLiteral("-lc"), command});
 }
 
 void MenuBackend::executeAction(const QString &action)
@@ -813,7 +822,7 @@ void MenuBackend::toggleStayAwake()
 
     if (m_stayAwakeCookie == 0) {
         QDBusReply<uint> reply = iface.call(QStringLiteral("Inhibit"),
-                                            QStringLiteral("Command Menu"),
+                                            QStringLiteral("Menú de comandos"),
                                             QStringLiteral("Mantener pantalla despierta"));
         if (reply.isValid()) {
             m_stayAwakeCookie = reply.value();
@@ -915,7 +924,7 @@ void MenuBackend::openUserMenuConfig()
         QFile f(m_userMenuPath);
         if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
             const QByteArray starter = R"({
-  // Extensiones personalizadas de Command Menu para KDE Plasma.
+  // Extensiones personalizadas de Menú de comandos para KDE Plasma.
   // Cualquier entrada aquí sobrescribe o amplía el menú por defecto.
   // Para ocultar una entrada por defecto, usa: "id.entrada": null
   //

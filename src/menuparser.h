@@ -50,7 +50,7 @@ std::optional<QVector<MenuItem>> parseMenuJsonc(const QString &raw);
 // Merges user items on top of defaults and injects "root" if absent.
 MenuTree mergeMenuSources(const QVector<MenuItem> &defaults,
                           const QVector<MenuItem> &userItems,
-                          const QString &rootLabel = QStringLiteral("Command Menu"));
+                          const QString &rootLabel = QStringLiteral("Ir…"));
 
 // Replaces/inserts dynamic provider rows as children of menuId.
 MenuTree swapProviderRows(const MenuTree &tree,
