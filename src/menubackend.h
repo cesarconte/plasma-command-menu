@@ -67,6 +67,7 @@ public:
     Q_INVOKABLE void openUserMenuConfig();
     Q_INVOKABLE void reloadAll();
 
+public Q_SLOTS:
     Q_SCRIPTABLE void toggle();
     Q_SCRIPTABLE void open(const QString &route = QStringLiteral("root"));
     Q_SCRIPTABLE void close();
