@@ -3,6 +3,7 @@
 #include "menuparser.h"
 
 #include <QFile>
+#include <QSet>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -67,6 +68,20 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
                          && !item.checked.contains(bad) && !item.disabled.contains(bad),
                      qPrintable(QStringLiteral("Forbidden '%1' in entry %2").arg(bad, item.id)));
         }
+    }
+
+    // Sin contenedores vacíos: toda entrada sin acción/proveedor/enlace debe
+    // tener hijas (si no, al abrirla el menú queda en «Sin resultados»).
+    QSet<QString> parentsWithChildren;
+    for (const MenuItem &item : tree.items) {
+        if (!item.parent.isEmpty()) {
+            parentsWithChildren.insert(item.parent);
+        }
+    }
+    for (const MenuItem &item : *parsed) {
+        const bool leaf = !item.action.isEmpty() || !item.provider.isEmpty() || !item.target.isEmpty();
+        QVERIFY2(leaf || parentsWithChildren.contains(item.id),
+                 qPrintable(QStringLiteral("Empty container entry: %1").arg(item.id)));
     }
 }
 
