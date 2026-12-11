@@ -55,6 +55,9 @@ install(FILES metadata.json DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/
 # Helper privilegiado de Seguridad: en instalaciones de sistema (/usr) queda
 # root-owned vía el paquete; las entradas del menú lo exigen en /usr/libexec.
 install(PROGRAMS packaging/cesar-security-toggle DESTINATION libexec)
+# Helpers de instalación (Windows VM / Battle.net) que invocan las entradas
+# del menú vía Konsole; en ~/.local hay que copiarlos a /usr/libexec a mano:
+install(PROGRAMS packaging/cesar-windows-vm packaging/cesar-battlenet DESTINATION libexec)
 
 include(CTest)
 if(BUILD_TESTING)

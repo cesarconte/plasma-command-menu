@@ -1,0 +1,140 @@
+#!/bin/bash
+# cesar-windows-vm — VM de Windows 11 (Dockur) adaptada de omarchy-windows-vm
+# de Omarchy 4.6.1, simplificada para CachyOS + KDE:
+#   - Motor: docker si está, si no podman; si no hay ninguno, explica cómo
+#     instalarlo (menú: Instalar > Desarrollo > Docker, o yay -S podman) y sale.
+#   - Datos en ~/.local/share/windows-vm/{storage,shared}; la carpeta shared
+#     es la que ve Windows para mover archivos (cuelga tus cosas ahí).
+#   - Crea el lanzador ~/.local/share/applications/windows-vm.desktop.
+#   - remove: para y borra el contenedor y el lanzador; pregunta antes de
+#     borrar los datos de la VM.
+# Uso: cesar-windows-vm install|remove [--dry-run]
+# (adaptación propia, inspirada en el script de Omarchy — MIT,
+# github.com/omacom/omarchy; no incluye su endurecimiento de rutas ni la
+# recuperación de clave OEM de Windows).
+
+set -u
+
+BASE="$HOME/.local/share/windows-vm"
+STORAGE="$BASE/storage"
+SHARED="$BASE/shared"
+DESKTOP="$HOME/.local/share/applications/windows-vm.desktop"
+CONTAINER="windows-vm"
+IMAGE="dockurr/windows"
+PORT="127.0.0.1:8006:8006"
+
+dry=0
+cmd="${1:-}"
+case "${2:-}" in --dry-run) dry=1 ;; esac
+
+engine=""
+if command -v docker >/dev/null 2>&1; then
+  engine="docker"
+elif command -v podman >/dev/null 2>&1; then
+  engine="podman"
+elif ((dry)); then
+  engine="docker"
+fi
+
+print_cmd() {
+  printf '+'
+  printf ' %q' "$@"
+  printf '\n'
+}
+
+case "$cmd" in
+install)
+  [[ "$(uname -m)" == "x86_64" ]] || { echo "Windows 11 VM requiere x86_64 (actual: $(uname -m))." >&2; exit 1; }
+  if [[ -z "$engine" ]]; then
+    echo "No hay motor de contenedores (docker/podman)." >&2
+    echo "Instala Docker desde el Menú de comandos (Instalar > Desarrollo > Docker) o con: yay -S podman" >&2
+    exit 1
+  fi
+  [[ -e /dev/kvm ]] || echo "AVISO: no se ve /dev/kvm; la VM necesita virtualización por hardware (VT-x/AMD-V en BIOS)." >&2
+
+  ram="${CESAR_VM_RAM:-8G}"; cores="${CESAR_VM_CORES:-4}"; disk="${CESAR_VM_DISK:-100G}"
+  user="${CESAR_VM_USER:-$USER}"; pass="${CESAR_VM_PASSWORD:-}"
+  if (( ! dry )); then
+    printf 'RAM para la VM [%s]: ' "$ram"; read -r ans; [[ -n "$ans" ]] && ram="$ans"
+    printf 'Núcleos CPU [%s]: ' "$cores"; read -r ans; [[ -n "$ans" ]] && cores="$ans"
+    printf 'Disco virtual [%s]: ' "$disk"; read -r ans; [[ -n "$ans" ]] && disk="$ans"
+    printf 'Usuario Windows [%s]: ' "$user"; read -r ans; [[ -n "$ans" ]] && user="$ans"
+    printf 'Contraseña Windows (no se guarda; Oculta): '; read -r -s pass; echo
+    [[ -n "$pass" ]] || { echo "La contraseña no puede estar vacía." >&2; exit 1; }
+  else
+    pass="${pass:-dry-run}"
+  fi
+
+  mkdir -p "$STORAGE" "$SHARED"
+  run_cmd=("$engine" run -d --name "$CONTAINER" --restart unless-stopped
+    -p "$PORT" --device=/dev/kvm --device=/dev/net/tun --cap-add NET_ADMIN
+    -v "$STORAGE:/storage" -v "$SHARED:/shared"
+    -e VERSION=11 -e RAM_SIZE="$ram" -e CPU_CORES="$cores" -e DISK_SIZE="$disk"
+    -e USERNAME="$user" -e PASSWORD="$pass" "$IMAGE")
+
+  if ((dry)); then
+    echo "[dry-run] Directorios: $STORAGE $SHARED"
+    print_cmd "${run_cmd[@]}"
+    echo "[dry-run] Lanzador: $DESKTOP (Exec: $(command -v "$engine" 2>/dev/null || echo "$engine") start -a $CONTAINER)"
+    exit 0
+  fi
+
+  if "$engine" container inspect "$CONTAINER" >/dev/null 2>&1; then
+    echo "El contenedor $CONTAINER ya existe; elimínalo primero (Desinstalar > Windows)."
+    exit 1
+  fi
+
+  print_cmd "${run_cmd[@]}"
+  "${run_cmd[@]}"
+
+  mkdir -p "$(dirname "$DESKTOP")"
+  {
+    printf '[Desktop Entry]\n'
+    printf 'Type=Application\n'
+    printf 'Name=Windows 11 (VM)\n'
+    printf 'Comment=VM Windows 11 (Dockur) — http://localhost:8006\n'
+    printf 'Exec=%s start -a %s\n' "$(command -v "$engine")" "$CONTAINER"
+    printf 'Icon=computer\n'
+    printf 'Terminal=false\n'
+    printf 'Categories=System;Emulator;\n'
+    printf 'StartupNotify=true\n'
+  } >"$DESKTOP"
+  chmod +x "$DESKTOP"
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+
+  cat <<EOF
+Windows 11 (VM) instalada con $engine. La primera descarga/instalación tarda.
+Abre http://localhost:8006 para ver la consola e instalar Windows
+(necesitas una clave Windows 11 válida para activarlo).
+Carpeta compartida con el host: $SHARED
+EOF
+  ;;
+remove)
+  if [[ -n "$engine" ]] && "$engine" container inspect "$CONTAINER" >/dev/null 2>&1; then
+    if ((dry)); then
+      print_cmd "$engine" stop "$CONTAINER"
+      print_cmd "$engine" rm "$CONTAINER"
+    else
+      "$engine" stop "$CONTAINER" >/dev/null 2>&1 || true
+      "$engine" rm "$CONTAINER" >/dev/null 2>&1 || true
+    fi
+  fi
+  if ((dry)); then
+    echo "[dry-run] Quitaría: $DESKTOP (y preguntaría por borrar $BASE)"
+    exit 0
+  fi
+  rm -f "$DESKTOP"
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+  if [[ -d "$BASE" ]]; then
+    printf '¿Borrar también los datos de la VM (%s, incluye Windows instalado)? [s/N]: ' "$BASE"
+    read -r ans
+    case "$ans" in s|S|si|SI|Si) rm -rf "$BASE"; echo "Datos de VM eliminados." ;;
+                      *) echo "Datos conservados en $BASE." ;; esac
+  fi
+  echo "Windows 11 (VM) eliminada."
+  ;;
+*)
+  echo "Uso: cesar-windows-vm install|remove [--dry-run]" >&2
+  exit 2
+  ;;
+esac

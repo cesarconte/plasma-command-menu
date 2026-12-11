@@ -2,7 +2,7 @@
 
 Plasmoid nativo de KDE Plasma 6 (`org.cesar.commandmenu`, nombre visible «Menú de comandos») con menú jerárquico de comandos, acciones rápidas y lanzador de aplicaciones para **CachyOS + KDE Plasma 6 (Wayland)**, diálogo flotante centrado en pantalla, búsqueda instantánea bilingüe (español + inglés) y definición extensible en JSONC.
 
-La estructura y el orden siguen a Omarchy 4.6.1 (`default/omarchy/omarchy-menu.jsonc` del repositorio de la distribución), adaptando cada entrada a KDE/CachyOS. En la raíz, el título es «Ir…» (el «Go…» de Omarchy en español), igual que en el original. Las 157 entradas de Omarchy sin equivalente en CachyOS/KDE se omiten y están listadas, con el motivo, en [`docs/entradas-omarchy-no-adaptadas.md`](docs/entradas-omarchy-no-adaptadas.md) para decidir caso por caso.
+La estructura y el orden siguen a Omarchy 4.6.1 (`default/omarchy/omarchy-menu.jsonc` del repositorio de la distribución), adaptando cada entrada a KDE/CachyOS. En la raíz, el título es «Ir…» (el «Go…» de Omarchy en español), igual que en el original. Las 147 entradas de Omarchy sin equivalente en CachyOS/KDE se omiten y están listadas, con el motivo, en [`docs/entradas-omarchy-no-adaptadas.md`](docs/entradas-omarchy-no-adaptadas.md) para decidir caso por caso.
 
 El backend ejecuta acciones y guardas con tu shell de inicio (`$SHELL`; en este equipo, **zsh**, no bash). Los scripts del menú están escritos en sintaxis portable bash/zsh (`printf` + `read -r`, `find` en lugar de `compgen`, `while … read` en lugar de `for x in $(…)`).
 

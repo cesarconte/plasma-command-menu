@@ -1,0 +1,109 @@
+#!/bin/bash
+# cesar-battlenet — Battle.net vía umu-launcher + GE-Proton, adaptado de
+# omarchy-install-gaming-battlenet de Omarchy 4.6.1 (MIT):
+# sin Steam/Lutris/Heroic; prefijo en ~/Games/battlenet y lanzador
+# ~/.local/share/applications/battlenet.desktop.
+# Uso: cesar-battlenet install|remove [--dry-run]
+
+set -u
+
+PREFIX="$HOME/Games/battlenet"
+LAUNCHER="$PREFIX/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe"
+INSTALLER_URL="https://downloader.battle.net/download/getInstallerForGame?os=win&gameProgram=BATTLENET_APP&version=Live"
+CACHE_DIR="$HOME/.cache/cesar-battlenet"
+DESKTOP="$HOME/.local/share/applications/battlenet.desktop"
+
+dry=0
+cmd="${1:-}"
+case "${2:-}" in --dry-run) dry=1 ;; esac
+
+write_desktop() {
+  mkdir -p "$(dirname "$DESKTOP")"
+  {
+    printf '[Desktop Entry]\n'
+    printf 'Type=Application\n'
+    printf 'Name=Battle.net\n'
+    printf 'GenericName=Game Launcher\n'
+    printf 'Comment=Blizzard game launcher (umu-launcher + GE-Proton)\n'
+    printf 'Exec=env WINEPREFIX="%s" PROTONPATH=GE-Proton GAMEID=umu-battlenet PROTON_VERB=run umu-run "%s"\n' "$PREFIX" "$LAUNCHER"
+    printf 'Icon=battle-net\n'
+    printf 'Terminal=false\n'
+    printf 'Categories=Game;\n'
+    printf 'StartupNotify=true\n'
+    printf 'StartupWMClass=battle.net.exe\n'
+  } >"$DESKTOP"
+  chmod +x "$DESKTOP"
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+}
+
+case "$cmd" in
+install)
+  if ((dry)); then
+    echo "[dry-run] sudo pacman -S --needed lib32-vulkan-intel lib32-mesa umu-launcher steam-devices"
+    echo "[dry-run] Descargar instalador a $CACHE_DIR/Battle.net-Setup.exe y lanzarlo con umu-run (prefijo $PREFIX)"
+    echo "[dry-run] Lanzador: $DESKTOP"
+    exit 0
+  fi
+
+  echo "Instalando dependencias (umu-launcher, drivers Vulkan 32-bit, steam-devices)..."
+  sudo pacman -S --needed lib32-vulkan-intel lib32-mesa umu-launcher steam-devices
+
+  if [[ -d "$PREFIX" && ! -f "$LAUNCHER" ]]; then
+    echo "Hay un prefijo parcial en $PREFIX sin Battle.net Launcher.exe; el instalador no puede reanudarlo."
+    printf '¿Borrar el prefijo parcial y reintentar? [s/N]: '
+    read -r ans
+    case "$ans" in
+      s|S|si|SI|Si) pkill -f "$PREFIX" >/dev/null 2>&1 || true; sleep 1; rm -rf "$PREFIX" ;;
+      *) echo "Abortado. Ejecuta cuando quieras la opción Desinstalar > Battle.net y reinténtalo."; exit 1 ;;
+    esac
+  fi
+  mkdir -p "$PREFIX"
+
+  export WINEPREFIX="$PREFIX"
+  export PROTONPATH=GE-Proton
+  export GAMEID=umu-battlenet
+  export PROTON_VERB=run
+
+  launched=0
+  if [[ -f "$LAUNCHER" ]]; then
+    echo "Battle.net ya está instalado en $PREFIX."
+  else
+    mkdir -p "$CACHE_DIR"
+    installer="$CACHE_DIR/Battle.net-Setup.exe"
+    echo "Descargando el instalador de Battle.net..."
+    curl --fail --location --retry 3 "$INSTALLER_URL" --output "$installer"
+    cat <<'EOF'
+
+Se abre el asistente de Battle.net: instálalo normalmente (ruta por
+defecto). Al terminar, tendrás Battle.net en el lanzador de aplicaciones.
+EOF
+    log="/tmp/cesar-battlenet-installer.log"
+    setsid -f umu-run "$installer" >"$log" 2>&1 </dev/null >/dev/null 2>&1 || umu-run "$installer" >"$log" 2>&1 &
+    echo "Log del instalador: $log"
+    launched=1
+  fi
+
+  write_desktop
+  if ((launched)); then
+    echo "Instalador en marcha en segundo plano. Cuando termine, abre «Battle.net» en el lanzador."
+  else
+    echo "Battle.net listo en el lanzador de aplicaciones."
+  fi
+  ;;
+remove)
+  if ((dry)); then
+    echo "[dry-run] pkill del prefijo; borrar $PREFIX, $DESKTOP y $CACHE_DIR/Battle.net-Setup.exe"
+    exit 0
+  fi
+  pkill -f "$PREFIX" >/dev/null 2>&1 || true
+  sleep 1
+  rm -rf "$PREFIX"
+  rm -f "$DESKTOP" "$CACHE_DIR/Battle.net-Setup.exe"
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+  echo "Battle.net y su prefijo eliminados. (umu-launcher y GE-Proton quedan instalados; quítalos con Desinstalar > Paquete si quieres.)"
+  ;;
+*)
+  echo "Uso: cesar-battlenet install|remove [--dry-run]" >&2
+  exit 2
+  ;;
+esac

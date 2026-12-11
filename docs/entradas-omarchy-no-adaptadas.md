@@ -1,8 +1,8 @@
 # Entradas de Omarchy 4.6.1 no adaptadas a CachyOS/KDE
 
 Generado a partir de `default/omarchy/omarchy-menu.jsonc` (etiqueta v4.6.1 de omacom/omarchy)
-contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adaptan 425 filas en total
-(incluidos extras propios de KDE/CachyOS) y se omiten 156 IDs de Omarchy:
+contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adaptan 436 filas en total
+(incluidos extras propios de KDE/CachyOS) y se omiten 147 IDs de Omarchy:
 
 ## system
 
@@ -139,24 +139,15 @@ contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adap
 - `setup.network.dns.alidns` — AliDNS: Solo región China de Omarchy.
 ## install
 
-- `install.windows` — Windows: VM de Windows con quickemu: no se prepara con un solo paquete; requiere instalación completa del sistema.
-- `install.preinstalls` — Preinstalados: Paquetes preinstalados de la imagen de Omarchy; CachyOS no tiene ese concepto.
-- `install.ai.desktop.t3-code` — T3 Code: Instalador AppImage con montaje y tema propios de Omarchy (omarchy-install-ai-t3-code).
-- `install.gaming.battlenet` — Battle.net: Script multipaso de Omarchy (umu-launcher + Wine + GE-Proton) con helpers propios; portable solo reimplementándolo.
-- `install.development.docker-dbs` — Docker DB: Script de Omarchy que crea contenedores de bases de datos con sus propias plantillas.
 ## remove
 
 - `remove.dictation` — Dictado: Espejo de los motores de dictado omitidos en Configurar > Predeterminados.
-- `remove.windows` — Windows: Espejo de install.windows (VM de Windows).
-- `remove.preinstalls` — Preinstalados: Espejo de install.preinstalls.
 - `remove.factory-reset` — Restablecimiento de fábrica: Restablecimiento a la imagen de Omarchy (snapshots btrfs propios); CachyOS usa limine-snapper, ya enlazado en Sistema > Instantáneas.
 - `remove.security.fingerprint` — Huella digital: Espejo de setup.security.fingerprint omitido.
 - `remove.security.fido2` — Fido2: Espejo de setup.security.fido2 omitido.
 - `remove.dictation.hex` — Hex: Espejo de los motores de dictado omitidos en Configurar > Predeterminados.
 - `remove.dictation.superwhisper` — Superwhisper: Espejo de los motores de dictado omitidos en Configurar > Predeterminados.
 - `remove.dictation.voxtype` — Voxtype: Espejo de los motores de dictado omitidos en Configurar > Predeterminados.
-- `remove.ai.desktop.t3-code` — T3 Code: Espejo de install.ai.desktop.t3-code omitido.
-- `remove.gaming.battlenet` — Battle.net: Espejo de install.gaming.battlenet omitido.
 ## update
 
 - `update.omarchy` — Omarchy: Actualización del propio Omarchy; en CachyOS la ocupa «Actualizar todo» (yay + Flatpak), ya en Actualizar.
@@ -194,6 +185,12 @@ contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adap
 - `install.ai.desktop.herdr`: ejecuta el instalador oficial descargado de releases.herdr.dev.
 - `install.gaming.geforce-now`: descarga y ejecuta el instalador `.bin` de NVIDIA, igual que el script de Omarchy sin sus helpers.
 - `install.gaming.vibes` / `update.games` / `remove.gaming.vibes`: clona/actualiza/borra repos en `~/Games/vibes` con `git`, sin el lanzador «Game Vibes» de Omarchy.
+- `install.windows` / `remove.windows`: adaptación simplificada en `packaging/cesar-windows-vm` (instalado en `/usr/libexec`): Windows 11 con Dockur vía Docker o Podman (si no hay ninguno, el helper lo dice y no hace nada), datos en `~/.local/share/windows-vm`, lanzador propio. Sin el endurecimiento de rutas del script de Omarchy (1630 líneas) ni recuperación de clave OEM. Requiere x86_64 y KVM; la descarga/instalación de Windows no está probada de punta a punta en este equipo.
+- `install.gaming.battlenet` / `remove.gaming.battlenet`: `packaging/cesar-battlenet` (en `/usr/libexec`), mismo flujo que Omarchy (umu-launcher + GE-Proton, prefijo `~/Games/battlenet`, lanzador propio con `umu-run`); sin sus helpers `lib32`/`gum` (pide confirmación por texto si hay prefijo parcial).
+- `install.ai.desktop.t3-code` / `remove.ai.desktop.t3-code`: vía `yay -S t3code-bin` (también en el repo `[omarchy]`), sin emparejarlo con la paleta de Omarchy (no aplica en KDE); la entrada se deshabilita si el paquete o el AppImage de Omarchy ya están.
+- `install.development.docker-dbs`: los mismos `docker run` de Omarchy (MySQL/PostgreSQL/Redis/MongoDB/MariaDB/MSSQL en loopback), pero la entrada solo se muestra con Docker presente (`when: command -v docker`), coherente con no usar Docker de momento. Sin espejo en Desinstalar (igual que en Omarchy).
+- `install.preinstalls` / `remove.preinstalls`: conjunto **adoptado** para esta máquina (LibreOffice, Obsidian, Omacut, Monologue, Hype, Signed, Fantasi, Flowtunes), sin Aether/Cliamp/Omacalc/Omawrite (excluidos expresamente); marcador de estado propio en `~/.local/state/plasma-command-menu/preinstalls-removed` con la misma lógica activado/desactivado que Omarchy. Desinstalar pide confirmación y solo quita paquetes presentes.
+- `install.gaming.sunshine` / `remove.gaming.sunshine` (extra, sin entrada en el menú 4.6.1 de Omarchy — solo existe su script `omarchy-install-service-sunshine`): `pacman -S sunshine` (repo CachyOS), servicio de usuario, puertos UFW de Omarchy para LAN privada/Tailscale y webapp Sunshine Admin con Brave Origin (`--ignore-certificate-errors`); el autostart es el servicio systemd de usuario, no el autostart.lua de Hyprland.
 - `install.tui` / `remove.tui`: crea/borra lanzadores `.desktop` en `~/.local/share/applications` (prefijo `tui-`).
 - `update.kernel`: el provider lista los kernels instalados y muestra su información; no cambia el kernel por defecto de Limine.
 - Paquetes marcados «yay» en Install/Remove: se asume el mismo nombre en AUR cuando no están en los repos de CachyOS; si alguno no existiera en AUR, `yay` fallará y habrá que ajustar el nombre.
