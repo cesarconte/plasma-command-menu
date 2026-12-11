@@ -1,7 +1,7 @@
 # Entradas de Omarchy 4.6.1 no adaptadas a CachyOS/KDE
 
 Generado a partir de `default/omarchy/omarchy-menu.jsonc` (etiqueta v4.6.1 de omacom/omarchy)
-contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adaptan 416 filas en total
+contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adaptan 425 filas en total
 (incluidos extras propios de KDE/CachyOS) y se omiten 156 IDs de Omarchy:
 
 ## system
@@ -201,4 +201,6 @@ contrastado con `contents/data/menu.jsonc`. Omarchy define 492 entradas; se adap
 - Shell: el backend ya no fija `bash`; ejecuta acciones y guardas con tu `$SHELL` (zsh) y las ventanas de Konsole se abren también con `$SHELL`. Los scripts usan sintaxis portable (`printf` + `read -r` en lugar de `read -rp`, `find` en lugar de `compgen`, `while read` en lugar de `for x in $(…)` porque zsh no divide la salida de `$(…)` por defecto).
 - Aprender: manual de Omarchy, wiki de Hyprland y atajos de Herdr eliminados por ser relativos a Omarchy/Hyprland/Herdr, no a CachyOS (sus equivalentes —wiki de CachyOS, documentación de KDE y atajos de Tmux/plasma— ya están en la sección). «Comunidad» se adapta al Discord oficial de CachyOS (discord.gg/cachyos-862292009423470592, enlazado desde wiki.cachyos.org).
 - Aplicaciones: abre el AppDrawer del panel (`PlasmaShell.activateLauncherMenu()` vía D-Bus, el equivalente al panel de apps del Dock de Omarchy) en lugar de listar las aplicaciones dentro de este menú; el proveedor `apps` ya no se usa para la raíz (KRunner sigue disponible en Aplicaciones → Abrir KRunner).
+- Interruptores extra (no están en Omarchy): Jellyfin (habilita/deshabilita y arranca/para el servicio con pkexec; solo visible si la unidad existe), Wi-Fi, Bluetooth y Modo avión (nmcli/bluetoothctl, guardados por la presencia de las herramientas).
+- Servicios: el gestor gráfico es SystemdGenie (Qt de KDE, en repos de CachyOS; se instala desde Desarrollo) y los servicios en segundo plano propios de KDE se abren con kcm_kded. No hay en CachyOS un gestor systemd Kirigami/QML integrado en Plasma.
 
