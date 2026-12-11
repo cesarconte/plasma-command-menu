@@ -27,7 +27,7 @@
   // find en lugar de compgen/read -rp.
 
   // Raíz (orden Omarchy 4.6.1): Apps, Appearance, Trigger, Setup, Install, Remove, Update, Learn, System
-  "apps": {"icon": "󰀻", "iconName": "applications-all-symbolic", "label": "Aplicaciones", "description": "Abrir el AppDrawer", "aliases": ["apps", "app", "applications"], "searchTerms": ["Apps", "Applications", "Launcher"], "action": "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu"},
+  "apps": {"icon": "󰀻", "iconName": "applications-all-symbolic", "label": "Aplicaciones", "aliases": ["apps", "app", "applications"], "searchTerms": ["Apps", "Applications", "Launcher"], "action": "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.activateLauncherMenu"},
   "appearance": {"icon": "󰏘", "label": "Apariencia", "aliases": ["style", "appearance"], "searchTerms": ["Appearance", "Style", "Tema", "Look"]},
   "trigger": {"icon": "󱓞", "iconName": "system-run-symbolic", "label": "Acciones rápidas", "aliases": ["trigger", "actions"], "searchTerms": ["Trigger", "Quick actions"]},
   "setup": {"icon": "", "iconName": "configure-symbolic", "label": "Configuración", "aliases": ["setup", "settings"], "searchTerms": ["Setup", "Settings", "Preferences", "KDE"]},
