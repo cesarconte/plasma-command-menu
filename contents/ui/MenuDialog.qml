@@ -323,10 +323,13 @@ PlasmaCore.Dialog {
                             }
                         }
 
+                        // ✓ si está marcado o si ya está instalado (fila deshabilitada de Instalar, como en Omarchy)
                         PlasmaComponents.Label {
-                            visible: rowDelegate.checked
+                            visible: rowDelegate.checked || rowDelegate.disabled
                             text: "✓"
-                            color: Kirigami.Theme.positiveTextColor
+                            color: rowDelegate.checked
+                                ? Kirigami.Theme.positiveTextColor
+                                : Qt.alpha(Kirigami.Theme.textColor, 0.55)
                             font.bold: true
                         }
 
