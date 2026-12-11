@@ -17,8 +17,5 @@
         "Version": "0.1",
         "Website": "https://github.com/cesarconte/plasma-command-menu"
     },
-    "X-Plasma-API-Minimum-Version": "6.0",
-    "X-Plasma-Provides": [
-        "org.kde.plasma.launchermenu"
-    ]
+    "X-Plasma-API-Minimum-Version": "6.0"
 }
