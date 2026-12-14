@@ -56,6 +56,12 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
     QCOMPARE(tree.items.value(QStringLiteral("apps")).provider, QStringLiteral("apps"));
     QCOMPARE(tree.items.value(QStringLiteral("apps")).kind, QStringLiteral("action"));
     QVERIFY(tree.items.value(QStringLiteral("apps")).action.contains(QStringLiteral("activateLauncherMenu")));
+    QVERIFY(tree.items.value(QStringLiteral("trigger.tests.network-speedtest")).action
+                .contains(QStringLiteral("\"https://speed.cloudflare.com/__down?bytes=25000000\"")));
+    QVERIFY(tree.items.value(QStringLiteral("trigger.tests.disk-speedtest")).action
+                .contains(QStringLiteral("src=${src%%\\[*};")));
+    QVERIFY(tree.items.value(QStringLiteral("trigger.tests.disk-speedtest")).action
+                .contains(QStringLiteral("lsblk")));
 
     // Contrato de shell: sintaxis portable para $SHELL (bash/zsh), sin fijar bash
     // ni construcciones exclusivas de bash.
@@ -89,8 +95,16 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
     // (un helper de usuario modificable + pkexec sería root arbitrario).
     QCOMPARE(tree.items.value(QStringLiteral("setup.security.passwordless-sudo")).action,
              QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle enable-sudo"));
+    QVERIFY(!tree.items.value(QStringLiteral("setup.security.passwordless-sudo")).disabled.isEmpty());
     QCOMPARE(tree.items.value(QStringLiteral("setup.security.passwordless-login")).action,
              QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle enable-autologin"));
+    QVERIFY(!tree.items.value(QStringLiteral("setup.security.passwordless-login")).disabled.isEmpty());
+    QCOMPARE(tree.items.value(QStringLiteral("remove.security.passwordless-sudo")).action,
+             QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle disable-sudo"));
+    QVERIFY(!tree.items.value(QStringLiteral("remove.security.passwordless-sudo")).when.isEmpty());
+    QCOMPARE(tree.items.value(QStringLiteral("remove.security.passwordless-login")).action,
+             QStringLiteral("konsole --hold -e pkexec /usr/libexec/cesar-security-toggle disable-autologin"));
+    QVERIFY(!tree.items.value(QStringLiteral("remove.security.passwordless-login")).when.isEmpty());
     for (const MenuItem &item : *parsed) {
         QVERIFY2(!item.action.contains(QStringLiteral("sudoers.d")),
                  qPrintable(QStringLiteral("Direct sudoers write in entry %1").arg(item.id)));
