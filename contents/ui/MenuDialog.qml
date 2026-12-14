@@ -323,7 +323,7 @@ PlasmaCore.Dialog {
                             }
                         }
 
-                        // ✓ si está marcado o si ya está instalado (fila deshabilitada de Instalar, como en Omarchy)
+                        // ✓ si está marcado o si ya está instalado (fila deshabilitada de Instalar)
                         PlasmaComponents.Label {
                             visible: rowDelegate.checked || rowDelegate.disabled
                             text: "✓"

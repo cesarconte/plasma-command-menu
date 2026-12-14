@@ -6,6 +6,8 @@
 #include <KConfigGroup>
 #include <KIO/ApplicationLauncherJob>
 #include <KService>
+#include <KServiceGroup>
+#include <KSycoca>
 
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -52,6 +54,46 @@ QString readTextFile(const QString &path)
     return QString::fromUtf8(file.readAll());
 }
 
+DesktopAppInfo toDesktopAppInfo(const KService::Ptr &svc)
+{
+    DesktopAppInfo info;
+    info.name = svc->name();
+    info.genericName = svc->genericName();
+    info.untranslatedGenericName = svc->untranslatedGenericName();
+    info.comment = svc->comment();
+    info.icon = svc->icon();
+    info.desktopEntryName = svc->desktopEntryName();
+    info.storageId = svc->storageId();
+    info.entryPath = svc->entryPath();
+    info.keywords = svc->keywords();
+    info.isApplication = svc->isApplication();
+    info.noDisplay = svc->noDisplay();
+    info.showInCurrentDesktop = svc->showInCurrentDesktop();
+    return info;
+}
+
+void collectAppsFromServiceGroup(const KServiceGroup::Ptr &group, QVector<DesktopAppInfo> &out)
+{
+    if (!group || !group->isValid() || group->noDisplay()) {
+        return;
+    }
+
+    for (const KSycocaEntry::Ptr &entry : group->entries(true, true)) {
+        if (!entry) {
+            continue;
+        }
+        if (entry->isType(KST_KServiceGroup)) {
+            auto subGroup = KServiceGroup::Ptr(static_cast<KServiceGroup *>(entry.data()));
+            collectAppsFromServiceGroup(subGroup, out);
+        } else if (entry->isType(KST_KService)) {
+            auto service = KService::Ptr(static_cast<KService *>(entry.data()));
+            if (service && service->isValid()) {
+                out.append(toDesktopAppInfo(service));
+            }
+        }
+    }
+}
+
 } // namespace
 
 MenuBackend::MenuBackend(QObject *parent)
@@ -72,6 +114,7 @@ MenuBackend::MenuBackend(QObject *parent)
 
     setupWatcher();
     refreshInternalStates();
+    connect(KSycoca::self(), &KSycoca::databaseChanged, this, &MenuBackend::handleSycocaChanged);
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (bus.isConnected()) {
@@ -224,7 +267,11 @@ void MenuBackend::reloadAll()
     rebuildTree();
     refreshInternalStates();
     updateActiveHeader();
-    ensureProviderLoaded(m_activeMenu);
+    if (!m_filterText.trimmed().isEmpty()) {
+        loadProvidersForSearch();
+    } else {
+        ensureProviderLoaded(m_activeMenu);
+    }
     rebuildDisplayRows();
     runGuardsAsync();
 }
@@ -449,6 +496,7 @@ void MenuBackend::rebuildDisplayRows()
 void MenuBackend::runGuardsAsync()
 {
     if (m_guardProc) {
+        m_guardProc->disconnect(this);
         m_guardProc->kill();
         m_guardProc->deleteLater();
         m_guardProc = nullptr;
@@ -503,8 +551,9 @@ void MenuBackend::ensureProviderLoaded(const QString &menuId)
 
 void MenuBackend::loadProvidersForSearch()
 {
-    for (const QString &id : m_tree.itemOrder) {
-        const MenuItem &entry = m_tree.items.value(id);
+    const QStringList itemOrder = m_tree.itemOrder;
+    for (const QString &id : itemOrder) {
+        const MenuItem entry = m_tree.items.value(id);
         if (!entry.provider.isEmpty() && !m_providersLoaded.contains(id)) {
             if (entry.provider == QStringLiteral("apps")) {
                 m_providersLoaded.insert(id);
@@ -519,36 +568,47 @@ void MenuBackend::loadProvidersForSearch()
 
 void MenuBackend::loadAppsProvider(const QString &menuId)
 {
-    const KService::List services = KApplicationTrader::query([](const KService::Ptr &service) {
-        return service && !service->noDisplay();
-    });
+    KSycoca::self()->ensureCacheValid();
 
-    QVector<MenuItem> appRows;
-    appRows.reserve(services.size());
-
-    QVector<KService::Ptr> sorted = services;
-    std::sort(sorted.begin(), sorted.end(), [](const KService::Ptr &a, const KService::Ptr &b) {
-        return a->name().compare(b->name(), Qt::CaseInsensitive) < 0;
-    });
-
-    for (int i = 0; i < sorted.size(); ++i) {
-        const KService::Ptr &svc = sorted.at(i);
-        MenuItem item;
-        item.id = menuId + QStringLiteral(".__p_") + QString::number(i);
-        item.parent = menuId;
-        item.kind = QStringLiteral("action");
-        item.iconName = svc->icon();
-        item.label = svc->name();
-        item.description = !svc->genericName().isEmpty() ? svc->genericName() : svc->comment();
-        item.searchTerms = svc->keywords();
-        if (!svc->desktopEntryName().isEmpty()) {
-            item.searchTerms.append(svc->desktopEntryName());
-        }
-        item.action = QStringLiteral("internal:launch-app:") + svc->storageId();
-        appRows.append(item);
+    QVector<DesktopAppInfo> rawApps;
+    if (const KServiceGroup::Ptr root = KServiceGroup::root(); root && root->isValid()) {
+        collectAppsFromServiceGroup(root, rawApps);
     }
 
+    if (rawApps.isEmpty()) {
+        const KService::List services = KApplicationTrader::query([](const KService::Ptr &service) {
+            return service && service->isValid() && service->isApplication()
+                && !service->noDisplay() && service->showInCurrentDesktop();
+        });
+        rawApps.reserve(services.size());
+        for (const KService::Ptr &svc : services) {
+            rawApps.append(toDesktopAppInfo(svc));
+        }
+    }
+
+    const QVector<MenuItem> appRows = buildAppMenuItems(menuId, rawApps);
     m_tree = swapProviderRows(m_tree, menuId, appRows);
+}
+
+void MenuBackend::handleSycocaChanged()
+{
+    const QStringList itemOrder = m_tree.itemOrder;
+    bool needsRebuild = false;
+
+    for (const QString &id : itemOrder) {
+        const MenuItem entry = m_tree.items.value(id);
+        if (entry.provider == QStringLiteral("apps")) {
+            if (m_providersLoaded.contains(id) || !m_filterText.trimmed().isEmpty() || m_activeMenu == id) {
+                m_providersLoaded.insert(id);
+                loadAppsProvider(id);
+                needsRebuild = true;
+            }
+        }
+    }
+
+    if (needsRebuild) {
+        rebuildDisplayRows();
+    }
 }
 
 void MenuBackend::startNextProvider()
@@ -906,10 +966,19 @@ void MenuBackend::toggleAnimations()
     rebuildDisplayRows();
 }
 
-void MenuBackend::launchDesktopApp(const QString &storageId)
+void MenuBackend::launchDesktopApp(const QString &appRef)
 {
-    const KService::Ptr service = KService::serviceByStorageId(storageId);
-    if (!service) {
+    KService::Ptr service;
+    if (!appRef.isEmpty()) {
+        service = KService::serviceByDesktopPath(appRef);
+    }
+    if (!service || !service->isValid()) {
+        service = KService::serviceByStorageId(appRef);
+    }
+    if ((!service || !service->isValid()) && QFileInfo::exists(appRef)) {
+        service = new KService(appRef);
+    }
+    if (!service || !service->isValid()) {
         return;
     }
     auto *job = new KIO::ApplicationLauncherJob(service);

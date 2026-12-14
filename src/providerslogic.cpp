@@ -3,6 +3,8 @@
 #include <QRegularExpression>
 #include <QSet>
 
+#include <algorithm>
+
 namespace CommandMenu {
 
 namespace {
@@ -147,6 +149,85 @@ QVector<ProviderOption> parseFontFamilies(const QString &fcListOutput)
         opt.label = f;
         out.append(opt);
     }
+    return out;
+}
+
+QVector<MenuItem> buildAppMenuItems(const QString &menuId, const QVector<DesktopAppInfo> &apps)
+{
+    QVector<DesktopAppInfo> filtered;
+    filtered.reserve(apps.size());
+    QSet<QString> seenKeys;
+
+    for (const DesktopAppInfo &app : apps) {
+        const QString nameTrimmed = app.name.trimmed();
+        if (!app.isApplication || app.noDisplay || !app.showInCurrentDesktop || nameTrimmed.isEmpty()) {
+            continue;
+        }
+
+        QString dedupKey = app.desktopEntryName.trimmed();
+        if (dedupKey.isEmpty()) {
+            dedupKey = app.entryPath.trimmed();
+        }
+        if (dedupKey.isEmpty()) {
+            dedupKey = app.storageId.trimmed();
+        }
+        if (dedupKey.isEmpty()) {
+            dedupKey = nameTrimmed;
+        }
+
+        if (seenKeys.contains(dedupKey)) {
+            continue;
+        }
+        seenKeys.insert(dedupKey);
+        filtered.append(app);
+    }
+
+    std::sort(filtered.begin(), filtered.end(), [](const DesktopAppInfo &a, const DesktopAppInfo &b) {
+        return QString::localeAwareCompare(a.name.trimmed(), b.name.trimmed()) < 0;
+    });
+
+    QVector<MenuItem> out;
+    out.reserve(filtered.size());
+
+    for (int i = 0; i < filtered.size(); ++i) {
+        const DesktopAppInfo &app = filtered.at(i);
+        MenuItem item;
+        item.id = menuId + QStringLiteral(".__p_") + QString::number(i);
+        item.parent = menuId;
+        item.kind = QStringLiteral("action");
+
+        const QString iconTrimmed = app.icon.trimmed();
+        item.iconName = iconTrimmed.isEmpty() ? QStringLiteral("application-x-executable") : iconTrimmed;
+        item.label = app.name.trimmed();
+
+        const QString genericTrimmed = app.genericName.trimmed();
+        const QString commentTrimmed = app.comment.trimmed();
+        item.description = !genericTrimmed.isEmpty() ? genericTrimmed : commentTrimmed;
+
+        auto appendSearchTerm = [&item](const QString &term) {
+            const QString clean = term.trimmed();
+            if (!clean.isEmpty() && !item.searchTerms.contains(clean)) {
+                item.searchTerms.append(clean);
+            }
+        };
+
+        for (const QString &kw : app.keywords) {
+            appendSearchTerm(kw);
+        }
+        appendSearchTerm(app.desktopEntryName);
+        appendSearchTerm(app.storageId);
+        appendSearchTerm(app.untranslatedGenericName);
+        if (!commentTrimmed.isEmpty() && commentTrimmed != item.description) {
+            appendSearchTerm(commentTrimmed);
+        }
+
+        const QString entryPathTrimmed = app.entryPath.trimmed();
+        const QString launchRef = !entryPathTrimmed.isEmpty() ? entryPathTrimmed : app.storageId.trimmed();
+        item.action = QStringLiteral("internal:launch-app:") + launchRef;
+
+        out.append(item);
+    }
+
     return out;
 }
 

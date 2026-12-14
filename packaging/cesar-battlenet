@@ -1,6 +1,5 @@
 #!/bin/bash
-# cesar-battlenet — Battle.net vía umu-launcher + GE-Proton, adaptado de
-# omarchy-install-gaming-battlenet de Omarchy 4.6.1 (MIT):
+# cesar-battlenet — Instalador de Battle.net para CachyOS vía umu-launcher + GE-Proton:
 # sin Steam/Lutris/Heroic; prefijo en ~/Games/battlenet y lanzador
 # ~/.local/share/applications/battlenet.desktop.
 # Uso: cesar-battlenet install|remove [--dry-run]

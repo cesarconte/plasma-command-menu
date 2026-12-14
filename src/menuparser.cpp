@@ -573,10 +573,14 @@ int scoreMatch(const MenuItem &item, const QString &query, const QString &breadc
 QString buildGuardScript(const QVector<MenuItem> &items)
 {
     QStringList checks;
+    bool usesPacman = false;
     for (const MenuItem &item : items) {
-        auto addExpr = [&checks, &item](const QString &kind, const QString &expr) {
+        auto addExpr = [&checks, &item, &usesPacman](const QString &kind, const QString &expr) {
             if (expr.isEmpty() || expr.startsWith(QStringLiteral("internal:"))) {
                 return;
+            }
+            if (expr.contains(QStringLiteral("pacman"))) {
+                usesPacman = true;
             }
             checks.append(QStringLiteral("if eval %1 >/dev/null 2>&1; then printf '%s\\t%s\\t1\\n' %2 %3; else printf '%s\\t%s\\t0\\n' %2 %3; fi")
                               .arg(bashSingleQuote(expr),
@@ -593,7 +597,40 @@ QString buildGuardScript(const QVector<MenuItem> &items)
         return QString();
     }
 
-    return QStringLiteral("# shell portable (bash/zsh): eval + printf\n") + checks.join(QLatin1Char('\n')) + QLatin1Char('\n');
+    QString header = QStringLiteral("# shell portable (bash/zsh): eval + printf\n");
+    if (usesPacman) {
+        header += QStringLiteral(
+            "__cm_pacman_db=\"\"\n"
+            "__cm_pacman_loaded=0\n"
+            "__cm_pacman_rc=0\n"
+            "pacman() {\n"
+            "  if [[ $1 == -Qq ]]; then\n"
+            "    if (( ! __cm_pacman_loaded )); then\n"
+            "      local __out\n"
+            "      __out=$(command pacman -Qq 2>/dev/null)\n"
+            "      __cm_pacman_rc=$?\n"
+            "      __cm_pacman_db=$'\\n'\"$__out\"$'\\n'\n"
+            "      __cm_pacman_loaded=1\n"
+            "    fi\n"
+            "    (( __cm_pacman_rc == 0 )) || return $__cm_pacman_rc\n"
+            "    shift\n"
+            "    if (( $# == 0 )); then\n"
+            "      if [[ $__cm_pacman_db != $'\\n\\n' ]]; then\n"
+            "        printf '%s' \"${__cm_pacman_db#$'\\n'}\"\n"
+            "      fi\n"
+            "      return 0\n"
+            "    fi\n"
+            "    local __p\n"
+            "    for __p in \"$@\"; do\n"
+            "      [[ $__cm_pacman_db == *$'\\n'\"$__p\"$'\\n'* ]] || return 1\n"
+            "    done\n"
+            "    return 0\n"
+            "  fi\n"
+            "  command pacman \"$@\"\n"
+            "}\n");
+    }
+
+    return header + checks.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 
 GuardResults parseGuardOutput(const QString &stdoutText)

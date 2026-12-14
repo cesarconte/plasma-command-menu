@@ -1,20 +1,17 @@
 #!/bin/bash
-# cesar-windows-vm — VM de Windows 11 (Dockur/Docker) para CachyOS + KDE.
+# cesar-windows-vm — VM de Windows 11 (Dockur/Docker) para CachyOS + KDE Plasma 6.
 #
-# Port FIEL de omarchy-windows-vm de Omarchy v4.6.1 (MIT,
-# github.com/omacom/omarchy), con solo estas adaptaciones:
+# Configuración y ejecución segura de la máquina virtual:
 #   - rutas/nombres cesar-*: runtime en /var/lib/cesar/windows, lock en
 #     /run/lock/cesar-windows-vm, contenedor cesar-windows, destino
 #     privilegiado /usr/libexec/cesar-windows-vm (unidad de pkexec).
-#   - helpers de Omarchy sustituidos: omarchy-hw-x86 (uname -m),
-#     omarchy-sudo-docker (test de escritura del socket), omarchy-pkg-add
-#     (sudo pacman -S --needed), omarchy-notification-send (notify-send),
-#     omarchy-i18n (textos en español en los prompts).
-#   - escala de pantalla: hyprctl si existe; si no, kscreen-doctor (KDE).
-#   - lanzador sin uwsm: Exec=/usr/libexec/cesar-windows-vm launch.
-# La lógica de seguridad se conserva tal cual: compose root-owned escrito
-# solo por la acción __priv_write_compose vía pkexec, anclas bind-mount
-# fijadas por inode bajo el runtime, validación de entradas y de montajes.
+#   - utilidades de sistema: uname -m, test de escritura del socket Docker,
+#     sudo pacman -S --needed, notify-send y textos en español en los prompts.
+#   - escala de pantalla: kscreen-doctor en KDE Plasma (o hyprctl si existe).
+#   - lanzador directo: Exec=/usr/libexec/cesar-windows-vm launch.
+# Seguridad: docker-compose.yml root-owned escrito solo por la acción
+# __priv_write_compose vía pkexec, anclas bind-mount fijadas por inodo bajo
+# el runtime, y validación estricta de entradas y puntos de montaje.
 
 
 # The VM is an x86_64 Windows guest under KVM, which only an x86_64 host runs.
@@ -27,7 +24,7 @@ fi
 # it needs the root-owned Docker daemon. By default the user is NOT in the docker
 # group (that group is root-equivalent), so Docker access is gated behind a
 # single polkit prompt. If the user opted into sudoless Docker
-# (omarchy-setup-security-sudoless-docker), the socket is reachable directly and
+# (Configuración > Seguridad > Docker sin sudo), the socket is reachable directly and
 # no prompt appears.
 #
 # The compose file lives in a root-owned directory and is only ever written by
@@ -713,7 +710,7 @@ write_compose_atomically() (
   esc_password=${esc_password//\$/\$\$}
 
   tmp=$(mktemp "$RUNTIME_DIR/.compose.XXXXXX") || exit 1
-  # omarchy:heredoc-expands paths=EXPECTED_STORAGE,EXPECTED_SHARED -- both are
+  # heredoc-expands paths=EXPECTED_STORAGE,EXPECTED_SHARED -- both are
   # root-protected anchors derived from the authenticated caller uid and bound
   # to source inodes that were opened and validated before this compose is
   # written. The remaining expansions are revalidated scalar settings.
@@ -1470,7 +1467,7 @@ To stop: cesar-windows-vm stop"
   fi
   export KRB5_CONFIG="$KRB5_CONF"
 
-  # Detect display scale (Hyprland en Omarchy; kscreen-doctor en KDE)
+  # Detect display scale (kscreen-doctor en KDE Plasma; hyprctl si está presente)
   HYPR_SCALE=""
   if command -v hyprctl >/dev/null 2>&1; then
     HYPR_SCALE=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select (.focused == true) | .scale')

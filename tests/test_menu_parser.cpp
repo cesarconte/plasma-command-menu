@@ -2,6 +2,11 @@
 
 #include "menuparser.h"
 
+#include <QFile>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QTemporaryDir>
+
 using namespace CommandMenu;
 
 class TestMenuParser : public QObject
@@ -13,6 +18,7 @@ private Q_SLOTS:
     void parseAndMergeMenuHierarchy();
     void bilingualAccentInsensitiveSearch();
     void guardScriptAndOutputParsing();
+    void guardScriptCachesPacmanQueries();
 };
 
 void TestMenuParser::stripJsoncPreservesUrlsAndStripsCommentsAndTrailingCommas()
@@ -106,6 +112,101 @@ void TestMenuParser::guardScriptAndOutputParsing()
     QVERIFY(isVisible(b, parsed, {{QStringLiteral("can-hibernate"), true}}));
     QVERIFY(!isVisible(b, parsed, {{QStringLiteral("can-hibernate"), false}}));
     QVERIFY(isChecked(b, parsed, {{QStringLiteral("dnd"), true}}));
+}
+
+void TestMenuParser::guardScriptCachesPacmanQueries()
+{
+    MenuItem noPacman;
+    noPacman.id = QStringLiteral("plain.item");
+    noPacman.when = QStringLiteral("true");
+    const QString plainScript = buildGuardScript({noPacman});
+    QVERIFY(!plainScript.contains(QStringLiteral("__cm_pacman_db")));
+
+    MenuItem pkgInstalled;
+    pkgInstalled.id = QStringLiteral("pkg.installed");
+    pkgInstalled.when = QStringLiteral("pacman -Qq marknote >/dev/null 2>&1");
+
+    MenuItem pkgMissing;
+    pkgMissing.id = QStringLiteral("pkg.missing");
+    pkgMissing.disabled = QStringLiteral("pacman -Qq nope >/dev/null 2>&1");
+
+    MenuItem pkgMultiOk;
+    pkgMultiOk.id = QStringLiteral("pkg.multi.ok");
+    pkgMultiOk.disabled = QStringLiteral("pacman -Qq marknote linux-lts >/dev/null 2>&1");
+
+    MenuItem pkgMultiPartial;
+    pkgMultiPartial.id = QStringLiteral("pkg.multi.partial");
+    pkgMultiPartial.disabled = QStringLiteral("pacman -Qq marknote nope >/dev/null 2>&1");
+
+    MenuItem pkgKernels;
+    pkgKernels.id = QStringLiteral("pkg.kernels");
+    pkgKernels.when = QStringLiteral("(( $(pacman -Qq 2>/dev/null | grep -c '^linux') > 1 ))");
+
+    MenuItem pkgOrphans;
+    pkgOrphans.id = QStringLiteral("pkg.orphans");
+    pkgOrphans.when = QStringLiteral("[[ -n $(pacman -Qdtq 2>/dev/null) ]]");
+
+    const QString script = buildGuardScript({
+        pkgInstalled, pkgMissing, pkgMultiOk, pkgMultiPartial, pkgKernels, pkgOrphans
+    });
+    QVERIFY(script.contains(QStringLiteral("__cm_pacman_db")));
+
+    QTemporaryDir tmpDir;
+    QVERIFY(tmpDir.isValid());
+
+    const QString countFilePath = tmpDir.filePath(QStringLiteral("qq_count"));
+    const QString mockPacmanPath = tmpDir.filePath(QStringLiteral("pacman"));
+    QFile mockPacman(mockPacmanPath);
+    QVERIFY(mockPacman.open(QIODevice::WriteOnly | QIODevice::Text));
+    const QString mockBody = QStringLiteral(
+        "#!/bin/sh\n"
+        "if [ \"$1\" = \"-Qq\" ]; then\n"
+        "  count=0\n"
+        "  [ -f '%1' ] && count=$(cat '%1')\n"
+        "  echo $((count + 1)) > '%1'\n"
+        "  printf 'marknote\\nlinux-cachyos\\nlinux-lts\\n'\n"
+        "  exit 0\n"
+        "fi\n"
+        "if [ \"$1\" = \"-Qdtq\" ]; then\n"
+        "  exit 0\n"
+        "fi\n"
+        "exit 1\n")
+                                 .arg(countFilePath);
+    mockPacman.write(mockBody.toUtf8());
+    mockPacman.close();
+    QVERIFY(mockPacman.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+
+    QStringList shells{QStringLiteral("/bin/bash")};
+    if (QFile::exists(QStringLiteral("/bin/zsh"))) {
+        shells.append(QStringLiteral("/bin/zsh"));
+    }
+
+    for (const QString &sh : shells) {
+        QFile counterReset(countFilePath);
+        QVERIFY(counterReset.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate));
+        counterReset.write("0\n");
+        counterReset.close();
+
+        QProcess proc;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert(QStringLiteral("PATH"), tmpDir.path() + QStringLiteral(":/usr/bin:/bin"));
+        proc.setProcessEnvironment(env);
+        proc.start(sh, {QStringLiteral("-c"), script});
+        QVERIFY2(proc.waitForFinished(5000), qPrintable(sh));
+        QCOMPARE(proc.exitCode(), 0);
+
+        const GuardResults parsed = parseGuardOutput(QString::fromUtf8(proc.readAllStandardOutput()));
+        QVERIFY2(isVisible(pkgInstalled, parsed, {}), qPrintable(sh));
+        QVERIFY2(!isDisabled(pkgMissing, parsed, {}), qPrintable(sh));
+        QVERIFY2(isDisabled(pkgMultiOk, parsed, {}), qPrintable(sh));
+        QVERIFY2(!isDisabled(pkgMultiPartial, parsed, {}), qPrintable(sh));
+        QVERIFY2(isVisible(pkgKernels, parsed, {}), qPrintable(sh));
+        QVERIFY2(!isVisible(pkgOrphans, parsed, {}), qPrintable(sh));
+
+        QFile counterRead(countFilePath);
+        QVERIFY(counterRead.open(QIODevice::ReadOnly | QIODevice::Text));
+        QCOMPARE(QString::fromUtf8(counterRead.readAll()).trimmed(), QStringLiteral("1"));
+    }
 }
 
 QTEST_MAIN(TestMenuParser)

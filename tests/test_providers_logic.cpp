@@ -14,6 +14,7 @@ private Q_SLOTS:
     void parsesPowerProfiles();
     void parsesInstalledKernels();
     void parsesFontFamilies();
+    void buildsDeduplicatedFilteredAppMenuItems();
 };
 
 void TestProvidersLogic::parsesLocalizedColorSchemes()
@@ -85,6 +86,63 @@ void TestProvidersLogic::parsesFontFamilies()
     QCOMPARE(opts.at(0).id, QStringLiteral("FantasqueSansM Nerd Font"));
     QCOMPARE(opts.at(1).id, QStringLiteral("Fira Sans"));
     QCOMPARE(opts.at(2).id, QStringLiteral("Fira Sans Book"));
+}
+
+void TestProvidersLogic::buildsDeduplicatedFilteredAppMenuItems()
+{
+    DesktopAppInfo marknote;
+    marknote.name = QStringLiteral("Marknote");
+    marknote.comment = QStringLiteral("Herramienta de gestión de notas en markdown");
+    marknote.icon = QStringLiteral("org.kde.marknote");
+    marknote.desktopEntryName = QStringLiteral("org.kde.marknote");
+    marknote.storageId = QStringLiteral("org.kde.marknote.desktop");
+    marknote.entryPath = QStringLiteral("/usr/share/applications/org.kde.marknote.desktop");
+    marknote.keywords = {QStringLiteral("Markdown"), QStringLiteral("Notes")};
+
+    DesktopAppInfo marknoteDup = marknote;
+
+    DesktopAppInfo hiddenKwrite;
+    hiddenKwrite.name = QStringLiteral("KWrite");
+    hiddenKwrite.desktopEntryName = QStringLiteral("org.kde.kwrite");
+    hiddenKwrite.noDisplay = true;
+
+    DesktopAppInfo serviceOnly;
+    serviceOnly.name = QStringLiteral("Helper Service");
+    serviceOnly.desktopEntryName = QStringLiteral("helper.service");
+    serviceOnly.isApplication = false;
+
+    DesktopAppInfo otherDesktop;
+    otherDesktop.name = QStringLiteral("GNOME Only App");
+    otherDesktop.desktopEntryName = QStringLiteral("gnome-only");
+    otherDesktop.showInCurrentDesktop = false;
+
+    DesktopAppInfo akonadi;
+    akonadi.name = QStringLiteral("Akonadi Console");
+    akonadi.desktopEntryName = QStringLiteral("akonadi");
+    akonadi.storageId = QStringLiteral("akonadi.desktop");
+
+    const QVector<MenuItem> items = buildAppMenuItems(
+        QStringLiteral("apps"),
+        {marknote, marknoteDup, hiddenKwrite, serviceOnly, otherDesktop, akonadi});
+
+    QCOMPARE(items.size(), 2);
+
+    QCOMPARE(items.at(0).id, QStringLiteral("apps.__p_0"));
+    QCOMPARE(items.at(0).parent, QStringLiteral("apps"));
+    QCOMPARE(items.at(0).kind, QStringLiteral("action"));
+    QCOMPARE(items.at(0).label, QStringLiteral("Akonadi Console"));
+    QCOMPARE(items.at(0).iconName, QStringLiteral("application-x-executable"));
+    QCOMPARE(items.at(0).action, QStringLiteral("internal:launch-app:akonadi.desktop"));
+
+    QCOMPARE(items.at(1).id, QStringLiteral("apps.__p_1"));
+    QCOMPARE(items.at(1).parent, QStringLiteral("apps"));
+    QCOMPARE(items.at(1).kind, QStringLiteral("action"));
+    QCOMPARE(items.at(1).label, QStringLiteral("Marknote"));
+    QCOMPARE(items.at(1).iconName, QStringLiteral("org.kde.marknote"));
+    QCOMPARE(items.at(1).description, QStringLiteral("Herramienta de gestión de notas en markdown"));
+    QCOMPARE(items.at(1).action, QStringLiteral("internal:launch-app:/usr/share/applications/org.kde.marknote.desktop"));
+    QVERIFY(scoreMatch(items.at(1), QStringLiteral("marknote"), QStringLiteral("Aplicaciones")) > 0);
+    QVERIFY(scoreMatch(items.at(1), QStringLiteral("markdown"), QStringLiteral("Aplicaciones")) > 0);
 }
 
 QTEST_MAIN(TestProvidersLogic)

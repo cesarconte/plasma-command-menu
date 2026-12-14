@@ -2,17 +2,17 @@
 
 Plasmoid nativo de KDE Plasma 6 (`org.cesar.commandmenu`, nombre visible «Menú de comandos») con menú jerárquico de comandos, acciones rápidas y lanzador de aplicaciones para **CachyOS + KDE Plasma 6 (Wayland)**, diálogo flotante centrado en pantalla, búsqueda instantánea bilingüe (español + inglés) y definición extensible en JSONC.
 
-La estructura y el orden siguen a Omarchy 4.6.1 (`default/omarchy/omarchy-menu.jsonc` del repositorio de la distribución), adaptando cada entrada a KDE/CachyOS. En la raíz, el título es «Ir…» (el «Go…» de Omarchy en español), igual que en el original. Las 147 entradas de Omarchy sin equivalente en CachyOS/KDE se omiten y están listadas, con el motivo, en [`docs/entradas-omarchy-no-adaptadas.md`](docs/entradas-omarchy-no-adaptadas.md) para decidir caso por caso.
+La estructura del menú está diseñada de forma nativa para **CachyOS + KDE Plasma 6**, con título «Ir…» en la raíz y nueve secciones principales. Los detalles técnicos de las entradas, proveedores y helpers incluidos se documentan en [`docs/notas-menu-cachyos.md`](docs/notas-menu-cachyos.md).
 
 El backend ejecuta acciones y guardas con tu shell de inicio (`$SHELL`; en este equipo, **zsh**, no bash). Los scripts del menú están escritos en sintaxis portable bash/zsh (`printf` + `read -r`, `find` en lugar de `compgen`, `while … read` en lugar de `for x in $(…)`).
 
 ## Características
 
 - **Ventana centrada en pantalla** (`PlasmaCore.Dialog` flotante) o anclada al botón del panel desde la configuración.
-- **9 secciones en raíz (Omarchy 4.6.1)**, con extras propios de KDE/CachyOS:
-  - **Aplicaciones**: catálogo nativo (`KApplicationTrader`) + KRunner.
+- **9 secciones en raíz para CachyOS + KDE Plasma 6**:
+  - **Aplicaciones**: al hacer clic abre el AppDrawer del panel (`PlasmaShell.activateLauncherMenu()`), mientras la búsqueda global indexa las aplicaciones instaladas mediante `KSycoca` + `KServiceGroup`, además de incluir **Abrir KRunner**.
   - **Apariencia**: tema global y esquema de color (`plasma-apply-lookandfeel`/`-colorscheme`), fondo, iconos, cursores, fuentes y animaciones de KWin.
-  - **Acciones rápidas**: interruptores por D-Bus (*Mantener pantalla despierta*, *No molestar*, *Luz nocturna*), recordatorios (backend de `org.cesar.omarchyindicators`, si está instalado), emojis (`plasma-emojier`), portapapeles (Klipper), capturas/grabación con OCR y QR (`spectacle`, `tesseract`, `zbarimg`), KDE Connect, LocalSend (si está instalado) y `btop`.
+  - **Acciones rápidas**: interruptores por D-Bus (*Mantener pantalla despierta*, *No molestar*, *Luz nocturna*), recordatorios (backend de `org.cesar.systemindicators`, si está instalado), emojis (`plasma-emojier`), portapapeles (Klipper), capturas/grabación con OCR y QR (`spectacle`, `tesseract`, `zbarimg`), KDE Connect, LocalSend (si está instalado) y `btop`.
   - **Configuración**: predeterminados de navegador/terminal/editor, módulos `systemsettings` (pantallas, atajos, teclado, ratón, idioma, red/DNS, audio, Bluetooth, perfiles de energía `powerprofilesctl`, usuarios) y seguridad (SSHD, agente SSH, Docker sin sudo si procede, activación de sudo/autologin sin contraseña).
     - La activación sin contraseña se hace con el helper root-owned `/usr/libexec/cesar-security-toggle` (`packaging/cesar-security-toggle`): solo se ejecuta vía `pkexec` (contraseña interactiva de polkit), deriva el usuario de `PKEXEC_UID` y no usa `sudo` en ninguna parte, para que ningún proceso no interactivo pueda activarla sin tu permiso. Las entradas solo aparecen si el helper está instalado en esa ruta (en instalaciones `/usr` lo instala CMake; en `~/.local` hay que instalarlo en `/usr/libexec` como root, una sola vez).
   - **Instalar / Desinstalar / Actualizar**: `pacman`, `yay`, `flatpak`, agentes IA y servicios, fuentes Nerd, temas/fondos/iconos desde git, Web Apps y TUI con Brave/Konsole, gaming, firmware (`fwupdmgr`), kernels instalados y reinicio de servicios.

@@ -96,12 +96,13 @@ private:
     void loadProvidersForSearch();
     void startNextProvider();
     void loadAppsProvider(const QString &menuId);
+    void handleSycocaChanged();
     void executeAction(const QString &action);
     void toggleStayAwake();
     void toggleDnd();
     void toggleNightLight();
     void toggleAnimations();
-    void launchDesktopApp(const QString &storageId);
+    void launchDesktopApp(const QString &appRef);
     void updateActiveHeader();
     QHash<QString, bool> internalFlagsMap() const;
     void setupWatcher();
