@@ -29,6 +29,7 @@ class MenuBackend : public QObject
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     Q_PROPERTY(QString defaultMenuPath READ defaultMenuPath WRITE setDefaultMenuPath NOTIFY defaultMenuPathChanged)
     Q_PROPERTY(QString userMenuPath READ userMenuPath CONSTANT)
+    Q_PROPERTY(QString glyphFontFamily READ glyphFontFamily CONSTANT)
     Q_PROPERTY(bool dndActive READ dndActive NOTIFY internalStatesChanged)
     Q_PROPERTY(bool stayAwakeActive READ stayAwakeActive NOTIFY internalStatesChanged)
     Q_PROPERTY(bool nightLightActive READ nightLightActive NOTIFY internalStatesChanged)
@@ -52,6 +53,7 @@ public:
     QString defaultMenuPath() const { return m_defaultMenuPath; }
     void setDefaultMenuPath(const QString &path);
     QString userMenuPath() const { return m_userMenuPath; }
+    QString glyphFontFamily() const { return m_glyphFontFamily; }
 
     bool dndActive() const { return m_dndActive; }
     bool stayAwakeActive() const { return m_stayAwakeCookie != 0; }
@@ -110,6 +112,7 @@ private:
     MenuListModel *m_model = nullptr;
     QString m_defaultMenuPath;
     QString m_userMenuPath;
+    QString m_glyphFontFamily;
     QVector<MenuItem> m_defaultItems;
     QVector<MenuItem> m_userItems;
     MenuTree m_tree;

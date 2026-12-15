@@ -141,6 +141,13 @@ void TestQmlContracts::allQmlAndConfigFilesExistWithExpectedModuleUri()
     const QString compactContent = QString::fromUtf8(compactQml.readAll());
     QVERIFY(!compactContent.contains(QStringLiteral("Qt.RightButton")));
     QVERIFY(compactContent.contains(QStringLiteral("Qt.MiddleButton")));
+
+    QFile dialogQml(rootDir + QStringLiteral("/contents/ui/MenuDialog.qml"));
+    QVERIFY(dialogQml.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString dialogContent = QString::fromUtf8(dialogQml.readAll());
+    QVERIFY(dialogContent.contains(QStringLiteral("glyphFontFamily")));
+    QVERIFY(dialogContent.contains(QStringLiteral("fontSizeMode: Text.Fit")));
+    QVERIFY(dialogContent.contains(QStringLiteral("listExactHeight")));
 }
 
 QTEST_MAIN(TestQmlContracts)

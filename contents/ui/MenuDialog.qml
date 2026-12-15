@@ -20,7 +20,7 @@ PlasmaCore.Dialog {
     readonly property int posMode: Number(Plasmoid.configuration.positionMode)
     readonly property int configuredWidth: Math.max(300, Number(Plasmoid.configuration.dialogWidth) || 400)
     readonly property int maxVisibleRows: Math.max(6, Number(Plasmoid.configuration.maxVisibleRows) || 10)
-    readonly property int rowHeight: Math.max(34, Kirigami.Units.gridUnit * 2)
+    readonly property int rowHeight: Math.max(40, Math.round(Kirigami.Units.gridUnit * 2.25))
 
     hideOnWindowDeactivate: true
     location: posMode === 2 ? Plasmoid.location : PlasmaCore.Types.Floating
@@ -110,16 +110,28 @@ PlasmaCore.Dialog {
         id: contentRoot
         focus: true
 
-        readonly property int pad: Kirigami.Units.largeSpacing
+        readonly property int outerMargin: Kirigami.Units.largeSpacing
+        readonly property int sectionSpacing: Kirigami.Units.largeSpacing
+        readonly property int rowPaddingH: Kirigami.Units.largeSpacing
+        readonly property int rowSpacing: Kirigami.Units.largeSpacing
+        readonly property int iconSlotSize: Kirigami.Units.iconSizes.smallMedium
+        readonly property int headerButtonSize: Math.max(28, Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing * 2)
+
         readonly property int rowCount: listView.count
         readonly property int visibleRowCount: Math.max(1, Math.min(dialogRoot.maxVisibleRows, rowCount > 0 ? rowCount : 1))
-        readonly property int listDesiredHeight: visibleRowCount * dialogRoot.rowHeight
+        readonly property int chromeHeight: headerRow.implicitHeight
+            + searchField.implicitHeight
+            + footerSeparator.implicitHeight
+            + footerRow.implicitHeight
+            + (mainLayout.spacing * 4)
+            + (contentRoot.outerMargin * 2)
+        readonly property int maxDialogHeight: Math.max(240, dialogRoot.availGlobalRect.height - Kirigami.Units.gridUnit * 3)
+        readonly property int maxListHeight: Math.max(dialogRoot.rowHeight, maxDialogHeight - chromeHeight)
+        readonly property int clampedVisibleRows: Math.max(1, Math.min(visibleRowCount, Math.floor(maxListHeight / dialogRoot.rowHeight)))
+        readonly property int listExactHeight: clampedVisibleRows * dialogRoot.rowHeight
 
         width: Math.min(dialogRoot.configuredWidth, Math.max(300, dialogRoot.availGlobalRect.width - Kirigami.Units.gridUnit * 2))
-        height: Math.min(
-            Math.max(240, dialogRoot.availGlobalRect.height - Kirigami.Units.gridUnit * 3),
-            headerRow.height + searchField.height + listDesiredHeight + footerRow.height + pad * 5
-        )
+        height: chromeHeight + listExactHeight
 
         Keys.onPressed: event => {
             if (!dialogRoot.backend) {
@@ -162,19 +174,28 @@ PlasmaCore.Dialog {
         }
 
         ColumnLayout {
+            id: mainLayout
             anchors.fill: parent
-            anchors.margins: contentRoot.pad
-            spacing: Kirigami.Units.smallSpacing
+            anchors.margins: contentRoot.outerMargin
+            spacing: contentRoot.sectionSpacing
 
             // Cabecera con botón atrás y migas de pan
             RowLayout {
                 id: headerRow
                 Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
+                Layout.preferredHeight: contentRoot.headerButtonSize
+                Layout.minimumHeight: contentRoot.headerButtonSize
+                spacing: contentRoot.rowSpacing
 
                 PlasmaComponents.ToolButton {
+                    id: backButton
                     visible: Boolean(dialogRoot.backend && dialogRoot.backend.canGoBack && searchField.text.length === 0)
+                    Layout.preferredWidth: contentRoot.headerButtonSize
+                    Layout.preferredHeight: contentRoot.headerButtonSize
+                    Layout.alignment: Qt.AlignVCenter
                     icon.name: "go-previous-symbolic"
+                    icon.width: Kirigami.Units.iconSizes.small
+                    icon.height: Kirigami.Units.iconSizes.small
                     display: PlasmaComponents.AbstractButton.IconOnly
                     PlasmaComponents.ToolTip.text: "Volver (Esc / Retroceso)"
                     onClicked: {
@@ -187,6 +208,8 @@ PlasmaCore.Dialog {
 
                 Kirigami.Heading {
                     Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: backButton.visible ? 0 : contentRoot.rowPaddingH
                     level: 4
                     elide: Text.ElideRight
                     text: {
@@ -201,12 +224,18 @@ PlasmaCore.Dialog {
                 PlasmaComponents.BusyIndicator {
                     visible: Boolean(dialogRoot.backend && dialogRoot.backend.loading)
                     running: visible
+                    Layout.alignment: Qt.AlignVCenter
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                 }
 
                 PlasmaComponents.ToolButton {
+                    Layout.preferredWidth: contentRoot.headerButtonSize
+                    Layout.preferredHeight: contentRoot.headerButtonSize
+                    Layout.alignment: Qt.AlignVCenter
                     icon.name: "document-edit-symbolic"
+                    icon.width: Kirigami.Units.iconSizes.small
+                    icon.height: Kirigami.Units.iconSizes.small
                     display: PlasmaComponents.AbstractButton.IconOnly
                     PlasmaComponents.ToolTip.text: "Editar ~/.config/plasma-command-menu/menu.jsonc"
                     onClicked: {
@@ -236,11 +265,15 @@ PlasmaCore.Dialog {
             ListView {
                 id: listView
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: contentRoot.listExactHeight
+                Layout.minimumHeight: contentRoot.listExactHeight
+                Layout.maximumHeight: contentRoot.listExactHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 currentIndex: dialogRoot.backend ? dialogRoot.backend.selectedIndex : -1
                 model: dialogRoot.backend ? dialogRoot.backend.model : null
+
+                PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
 
                 highlightMoveDuration: Kirigami.Units.veryShortDuration
                 highlight: Rectangle {
@@ -271,27 +304,43 @@ PlasmaCore.Dialog {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Kirigami.Units.smallSpacing
-                        anchors.rightMargin: Kirigami.Units.smallSpacing
-                        spacing: Kirigami.Units.smallSpacing
+                        anchors.leftMargin: contentRoot.rowPaddingH
+                        anchors.rightMargin: contentRoot.rowPaddingH
+                        spacing: contentRoot.rowSpacing
 
-                        // Icono: Kirigami.Icon si tiene iconName (apps/KDE), o glifo Nerd Font
+                        // Icono: Kirigami.Icon si tiene iconName (apps/KDE), o glifo Nerd Font en fuente Propo sin desbordamiento
                         Item {
-                            Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-                            Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                            Layout.preferredWidth: contentRoot.iconSlotSize
+                            Layout.minimumWidth: contentRoot.iconSlotSize
+                            Layout.maximumWidth: contentRoot.iconSlotSize
+                            Layout.preferredHeight: contentRoot.iconSlotSize
+                            Layout.alignment: Qt.AlignVCenter
 
                             Kirigami.Icon {
-                                anchors.fill: parent
+                                anchors.centerIn: parent
+                                width: contentRoot.iconSlotSize
+                                height: contentRoot.iconSlotSize
                                 visible: rowDelegate.iconName.length > 0
                                 source: rowDelegate.iconName
                                 smooth: true
                             }
 
                             PlasmaComponents.Label {
-                                anchors.centerIn: parent
+                                anchors.fill: parent
                                 visible: rowDelegate.iconName.length === 0
                                 text: rowDelegate.icon.length > 0 ? rowDelegate.icon : "•"
-                                font.pixelSize: Math.round(Kirigami.Units.iconSizes.smallMedium * 0.85)
+                                font.family: (dialogRoot.backend && dialogRoot.backend.glyphFontFamily.length > 0)
+                                    ? dialogRoot.backend.glyphFontFamily
+                                    : Kirigami.Theme.defaultFont.family
+                                font.pixelSize: Math.round(contentRoot.iconSlotSize * 0.82)
+                                fontSizeMode: Text.Fit
+                                minimumPixelSize: 10
+                                maximumLineCount: 1
+                                padding: 0
+                                leftPadding: 0
+                                rightPadding: 0
+                                topPadding: 0
+                                bottomPadding: 0
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -299,11 +348,13 @@ PlasmaCore.Dialog {
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 0
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 2
 
                             PlasmaComponents.Label {
                                 Layout.fillWidth: true
                                 text: rowDelegate.label
+                                maximumLineCount: 1
                                 elide: Text.ElideRight
                                 font.weight: rowDelegate.index === listView.currentIndex ? Font.Medium : Font.Normal
                             }
@@ -319,6 +370,7 @@ PlasmaCore.Dialog {
                                 }
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                                 opacity: 0.65
+                                maximumLineCount: 1
                                 elide: Text.ElideRight
                             }
                         }
@@ -326,6 +378,9 @@ PlasmaCore.Dialog {
                         // ✓ si está marcado o si ya está instalado (fila deshabilitada de Instalar)
                         PlasmaComponents.Label {
                             visible: rowDelegate.checked || rowDelegate.disabled
+                            Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                            Layout.alignment: Qt.AlignVCenter
+                            horizontalAlignment: Text.AlignHCenter
                             text: "✓"
                             color: rowDelegate.checked
                                 ? Kirigami.Theme.positiveTextColor
@@ -338,6 +393,7 @@ PlasmaCore.Dialog {
                             source: "go-next-symbolic"
                             Layout.preferredWidth: Kirigami.Units.iconSizes.small
                             Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                            Layout.alignment: Qt.AlignVCenter
                             opacity: 0.7
                         }
                     }
@@ -371,10 +427,18 @@ PlasmaCore.Dialog {
                 }
             }
 
+            Kirigami.Separator {
+                id: footerSeparator
+                Layout.fillWidth: true
+                opacity: 0.35
+            }
+
             // Pie compacto con atajos
             RowLayout {
                 id: footerRow
                 Layout.fillWidth: true
+                Layout.leftMargin: contentRoot.rowPaddingH
+                Layout.rightMargin: contentRoot.rowPaddingH
                 spacing: Kirigami.Units.mediumSpacing
 
                 PlasmaComponents.Label {

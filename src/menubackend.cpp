@@ -16,6 +16,7 @@
 #include <QDBusVariant>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFontDatabase>
 #include <QProcessEnvironment>
 #include <QFile>
 #include <QFileInfo>
@@ -99,6 +100,7 @@ void collectAppsFromServiceGroup(const KServiceGroup::Ptr &group, QVector<Deskto
 MenuBackend::MenuBackend(QObject *parent)
     : QObject(parent)
     , m_model(new MenuListModel(this))
+    , m_glyphFontFamily(selectGlyphFontFamily(QFontDatabase::families()))
 {
     const QString configRoot = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
     m_userMenuPath = configRoot + QStringLiteral("/plasma-command-menu/menu.jsonc");

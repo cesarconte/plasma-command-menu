@@ -231,4 +231,31 @@ QVector<MenuItem> buildAppMenuItems(const QString &menuId, const QVector<Desktop
     return out;
 }
 
+QString selectGlyphFontFamily(const QStringList &availableFamilies)
+{
+    QString firstPropo;
+    QString firstMono;
+
+    for (const QString &raw : availableFamilies) {
+        const QString fam = raw.trimmed();
+        if (fam.isEmpty()) {
+            continue;
+        }
+        if (fam.compare(QStringLiteral("JetBrainsMono Nerd Font Propo"), Qt::CaseInsensitive) == 0) {
+            return fam;
+        }
+        if (firstPropo.isEmpty()
+            && (fam.contains(QStringLiteral("Nerd Font Propo"), Qt::CaseInsensitive)
+                || fam.endsWith(QStringLiteral(" NFP"), Qt::CaseInsensitive))) {
+            firstPropo = fam;
+        } else if (firstMono.isEmpty()
+                   && (fam.contains(QStringLiteral("Nerd Font Mono"), Qt::CaseInsensitive)
+                       || fam.endsWith(QStringLiteral(" NFM"), Qt::CaseInsensitive))) {
+            firstMono = fam;
+        }
+    }
+
+    return !firstPropo.isEmpty() ? firstPropo : firstMono;
+}
+
 } // namespace CommandMenu

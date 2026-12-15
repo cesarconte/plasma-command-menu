@@ -36,5 +36,6 @@ QVector<ProviderOption> parsePowerProfiles(const QString &listOutput);
 QVector<ProviderOption> parseInstalledKernels(const QString &pacmanOutput, const QString &runningRelease);
 QVector<ProviderOption> parseFontFamilies(const QString &fcListOutput);
 QVector<MenuItem> buildAppMenuItems(const QString &menuId, const QVector<DesktopAppInfo> &apps);
+QString selectGlyphFontFamily(const QStringList &availableFamilies);
 
 } // namespace CommandMenu

@@ -15,6 +15,7 @@ private Q_SLOTS:
     void parsesInstalledKernels();
     void parsesFontFamilies();
     void buildsDeduplicatedFilteredAppMenuItems();
+    void selectsPropoNerdFontForGlyphs();
 };
 
 void TestProvidersLogic::parsesLocalizedColorSchemes()
@@ -143,6 +144,33 @@ void TestProvidersLogic::buildsDeduplicatedFilteredAppMenuItems()
     QCOMPARE(items.at(1).action, QStringLiteral("internal:launch-app:/usr/share/applications/org.kde.marknote.desktop"));
     QVERIFY(scoreMatch(items.at(1), QStringLiteral("marknote"), QStringLiteral("Aplicaciones")) > 0);
     QVERIFY(scoreMatch(items.at(1), QStringLiteral("markdown"), QStringLiteral("Aplicaciones")) > 0);
+}
+
+void TestProvidersLogic::selectsPropoNerdFontForGlyphs()
+{
+    QCOMPARE(selectGlyphFontFamily({
+                 QStringLiteral("Noto Sans"),
+                 QStringLiteral("JetBrainsMonoNL Nerd Font"),
+                 QStringLiteral("FantasqueSansM Nerd Font Propo"),
+                 QStringLiteral("JetBrainsMono Nerd Font Propo"),
+             }),
+             QStringLiteral("JetBrainsMono Nerd Font Propo"));
+
+    QCOMPARE(selectGlyphFontFamily({
+                 QStringLiteral("Noto Sans"),
+                 QStringLiteral("JetBrainsMono Nerd Font Mono"),
+                 QStringLiteral("FantasqueSansM Nerd Font Propo"),
+             }),
+             QStringLiteral("FantasqueSansM Nerd Font Propo"));
+
+    QCOMPARE(selectGlyphFontFamily({
+                 QStringLiteral("Noto Sans"),
+                 QStringLiteral("JetBrainsMono Nerd Font Mono"),
+             }),
+             QStringLiteral("JetBrainsMono Nerd Font Mono"));
+
+    QCOMPARE(selectGlyphFontFamily({QStringLiteral("Noto Sans"), QStringLiteral("DejaVu Sans")}),
+             QString());
 }
 
 QTEST_MAIN(TestProvidersLogic)

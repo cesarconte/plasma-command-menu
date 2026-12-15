@@ -100,7 +100,7 @@ KCM.SimpleKCM {
 
             QQC2.Menu {
                 id: iconMenu
-                y: parent.height + 4
+                y: parent.height + Kirigami.Units.smallSpacing
 
                 onClosed: iconButton.checked = false
 
@@ -169,6 +169,7 @@ KCM.SimpleKCM {
             text: "~/.config/plasma-command-menu/menu.jsonc"
             opacity: 0.8
             wrapMode: Text.WordWrap
+            Layout.fillWidth: true
         }
 
         QQC2.Label {

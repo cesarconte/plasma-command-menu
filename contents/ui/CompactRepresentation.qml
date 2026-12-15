@@ -62,8 +62,9 @@ Item {
 
     Kirigami.Icon {
         id: buttonIcon
+        readonly property int iconPad: Math.round(Kirigami.Units.smallSpacing / 2)
         anchors.centerIn: parent
-        width: Math.min(parent.width, parent.height)
+        width: Math.max(Kirigami.Units.iconSizes.small, Math.min(parent.width, parent.height) - iconPad * 2)
         height: width
         source: compactRoot.useCustomButtonImage
             ? Plasmoid.configuration.customButtonImage
