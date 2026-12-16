@@ -52,6 +52,10 @@ install(FILES ${CMAKE_BINARY_DIR}/org/cesar/commandmenu/qmldir DESTINATION ${KDE
 install(FILES ${CMAKE_BINARY_DIR}/org/cesar/commandmenu/commandmenuplugin.qmltypes DESTINATION ${KDE_INSTALL_QMLDIR}/org/cesar/commandmenu OPTIONAL)
 install(DIRECTORY contents/ DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.cesar.commandmenu/contents)
 install(FILES metadata.json DESTINATION ${KDE_INSTALL_DATADIR}/plasma/plasmoids/org.cesar.commandmenu)
+install(FILES contents/icons/org.cesar.commandmenu-symbolic.svg
+    DESTINATION ${KDE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES contents/icons/org.cesar.commandmenu-symbolic.svg
+    DESTINATION ${KDE_INSTALL_DATADIR}/icons/hicolor/scalable/status)
 if(CMAKE_INSTALL_PREFIX STREQUAL "/usr" OR CMAKE_INSTALL_PREFIX STREQUAL "/usr/local")
     # Helper privilegiado de Seguridad: en instalaciones de sistema (/usr) queda
     # root-owned vía el paquete; las entradas del menú lo exigen en /usr/libexec.

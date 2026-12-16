@@ -15,9 +15,12 @@ import org.kde.plasma.plasmoid
 KCM.SimpleKCM {
     id: configGeneral
 
-    property string cfg_icon: "view-list-tree-symbolic"
+    readonly property string defaultIconName: "org.cesar.commandmenu-symbolic"
+    property string cfg_icon: "org.cesar.commandmenu-symbolic"
     property bool cfg_useCustomButtonImage: false
     property string cfg_customButtonImage: ""
+    readonly property bool usingDefaultIcon: !cfg_useCustomButtonImage
+        && (!cfg_icon || cfg_icon === defaultIconName)
 
     property alias cfg_positionMode: positionModeCombo.currentIndex
     property alias cfg_dialogWidth: dialogWidthSpin.value
@@ -72,7 +75,7 @@ KCM.SimpleKCM {
                 id: iconDialog
 
                 function setCustomButtonImage(image) {
-                    configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || "view-list-tree-symbolic";
+                    configGeneral.cfg_customButtonImage = image || configGeneral.cfg_icon || configGeneral.defaultIconName;
                     configGeneral.cfg_useCustomButtonImage = true;
                 }
 
@@ -94,7 +97,11 @@ KCM.SimpleKCM {
                     height: width
                     source: configGeneral.cfg_useCustomButtonImage
                         ? configGeneral.cfg_customButtonImage
-                        : (configGeneral.cfg_icon || "view-list-tree-symbolic")
+                        : (configGeneral.usingDefaultIcon
+                            ? Qt.resolvedUrl("../icons/org.cesar.commandmenu-symbolic.svg")
+                            : configGeneral.cfg_icon)
+                    isMask: configGeneral.usingDefaultIcon
+                    color: configGeneral.usingDefaultIcon ? Kirigami.Theme.textColor : "transparent"
                 }
             }
 
@@ -113,7 +120,7 @@ KCM.SimpleKCM {
                     text: "Restablecer icono predeterminado"
                     icon.name: "edit-clear"
                     onTriggered: {
-                        configGeneral.cfg_icon = "view-list-tree-symbolic";
+                        configGeneral.cfg_icon = configGeneral.defaultIconName;
                         configGeneral.cfg_customButtonImage = "";
                         configGeneral.cfg_useCustomButtonImage = false;
                     }

@@ -10,7 +10,7 @@
         "Category": "Application Launchers",
         "Description": "Menú jerárquico de comandos y acciones rápidas para CachyOS y KDE Plasma 6",
         "EnabledByDefault": true,
-        "Icon": "view-list-tree-symbolic",
+        "Icon": "org.cesar.commandmenu-symbolic",
         "Id": "org.cesar.commandmenu",
         "Name": "Menú de comandos",
         "Name[es]": "Menú de comandos",

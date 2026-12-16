@@ -8,7 +8,7 @@
   <group name="General">
     <entry name="icon" type="String">
       <label>Icono del botón en el panel.</label>
-      <default>view-list-tree-symbolic</default>
+      <default>org.cesar.commandmenu-symbolic</default>
     </entry>
     <entry name="useCustomButtonImage" type="Bool">
       <label>Usar una imagen personalizada como icono.</label>

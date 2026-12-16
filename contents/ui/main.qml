@@ -31,7 +31,7 @@ PlasmoidItem {
 
     Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage
         ? Plasmoid.configuration.customButtonImage
-        : (Plasmoid.configuration.icon || "view-list-tree-symbolic")
+        : (Plasmoid.configuration.icon || "org.cesar.commandmenu-symbolic")
     Plasmoid.status: menuOpen
         ? PlasmaCore.Types.RequiresAttentionStatus
         : PlasmaCore.Types.PassiveStatus

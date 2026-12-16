@@ -28,6 +28,8 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
     QVERIFY(metaDoc.isObject());
     QCOMPARE(metaDoc.object().value(QStringLiteral("KPlugin")).toObject().value(QStringLiteral("Id")).toString(),
              QStringLiteral("org.cesar.commandmenu"));
+    QCOMPARE(metaDoc.object().value(QStringLiteral("KPlugin")).toObject().value(QStringLiteral("Icon")).toString(),
+             QStringLiteral("org.cesar.commandmenu-symbolic"));
 
     QFile menuFile(rootDir + QStringLiteral("/contents/data/menu.jsonc"));
     QVERIFY(menuFile.open(QIODevice::ReadOnly | QIODevice::Text));
@@ -121,6 +123,7 @@ void TestQmlContracts::allQmlAndConfigFilesExistWithExpectedModuleUri()
         QStringLiteral("/contents/ui/CompactRepresentation.qml"),
         QStringLiteral("/contents/ui/MenuDialog.qml"),
         QStringLiteral("/contents/ui/ConfigGeneral.qml"),
+        QStringLiteral("/contents/icons/org.cesar.commandmenu-symbolic.svg"),
         QStringLiteral("/contents/data/menu.jsonc"),
     };
 

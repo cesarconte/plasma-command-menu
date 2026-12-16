@@ -14,8 +14,11 @@ Item {
 
     readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
         || Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property string defaultIconName: "org.cesar.commandmenu-symbolic"
     readonly property bool useCustomButtonImage: Plasmoid.configuration.useCustomButtonImage
         && String(Plasmoid.configuration.customButtonImage).length > 0
+    readonly property bool usingDefaultIcon: !compactRoot.useCustomButtonImage
+        && (!Plasmoid.configuration.icon || Plasmoid.configuration.icon === compactRoot.defaultIconName)
     readonly property bool menuOpen: Boolean(launcher && launcher.menuOpen)
 
     visible: true
@@ -68,7 +71,11 @@ Item {
         height: width
         source: compactRoot.useCustomButtonImage
             ? Plasmoid.configuration.customButtonImage
-            : (Plasmoid.configuration.icon || "view-list-tree-symbolic")
+            : (compactRoot.usingDefaultIcon
+                ? Qt.resolvedUrl("../icons/org.cesar.commandmenu-symbolic.svg")
+                : Plasmoid.configuration.icon)
+        isMask: compactRoot.usingDefaultIcon
+        color: compactRoot.usingDefaultIcon ? Kirigami.Theme.textColor : "transparent"
         active: hoverHandler.hovered || compactRoot.menuOpen
         smooth: true
     }
