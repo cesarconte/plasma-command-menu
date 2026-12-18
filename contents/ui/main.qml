@@ -14,6 +14,7 @@ PlasmoidItem {
     property var menuWindow: null
     property double lastDeactivatedHideMs: 0
     readonly property bool menuOpen: Boolean(menuWindow && menuWindow.visible)
+    readonly property string scheduledShutdownText: menuBackend.scheduledShutdownText
 
     Layout.minimumWidth: Kirigami.Units.iconSizes.small
     Layout.minimumHeight: Kirigami.Units.iconSizes.small
@@ -36,7 +37,9 @@ PlasmoidItem {
         ? PlasmaCore.Types.RequiresAttentionStatus
         : PlasmaCore.Types.PassiveStatus
     toolTipMainText: "Menú de comandos"
-    toolTipSubText: "Clic izquierdo: menú · Clic central: terminal · Clic derecho: configurar"
+    toolTipSubText: root.scheduledShutdownText.length > 0
+        ? root.scheduledShutdownText + " · clic para ver o cancelar"
+        : "Clic izquierdo: menú · Clic central: terminal · Clic derecho: configurar"
 
     function noteMenuDeactivated() {
         lastDeactivatedHideMs = Date.now();

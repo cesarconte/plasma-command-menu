@@ -20,6 +20,8 @@ Item {
     readonly property bool usingDefaultIcon: !compactRoot.useCustomButtonImage
         && (!Plasmoid.configuration.icon || Plasmoid.configuration.icon === compactRoot.defaultIconName)
     readonly property bool menuOpen: Boolean(launcher && launcher.menuOpen)
+    readonly property string scheduledShutdownText: (launcher && launcher.scheduledShutdownText)
+        ? launcher.scheduledShutdownText : ""
 
     visible: true
     Layout.minimumWidth: Kirigami.Units.iconSizes.small
@@ -36,7 +38,9 @@ Item {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: "Menú de comandos"
-    Accessible.description: "Abrir o cerrar el menú jerárquico de comandos"
+    Accessible.description: compactRoot.scheduledShutdownText.length > 0
+        ? compactRoot.scheduledShutdownText + ". Abrir el menú para ver o cancelar"
+        : "Abrir o cerrar el menú jerárquico de comandos"
     Accessible.onPressAction: {
         if (compactRoot.launcher) {
             compactRoot.launcher.toggleMenu(false);
@@ -78,6 +82,22 @@ Item {
         color: compactRoot.usingDefaultIcon ? Kirigami.Theme.textColor : "transparent"
         active: hoverHandler.hovered || compactRoot.menuOpen
         smooth: true
+    }
+
+    Rectangle {
+        visible: compactRoot.scheduledShutdownText.length > 0
+        anchors.top: buttonIcon.top
+        anchors.right: buttonIcon.right
+        anchors.topMargin: -Math.round(Kirigami.Units.smallSpacing / 2)
+        anchors.rightMargin: -Math.round(Kirigami.Units.smallSpacing / 2)
+        readonly property int dotSize: Math.max(7, Kirigami.Units.smallSpacing)
+        width: dotSize
+        height: dotSize
+        radius: width / 2
+        color: Kirigami.Theme.positiveTextColor
+        border.width: 1
+        border.color: Kirigami.Theme.backgroundColor
+        z: 2
     }
 
     HoverHandler {

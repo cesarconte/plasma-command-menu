@@ -55,6 +55,12 @@ void TestQmlContracts::metadataAndMenuJsoncAreValid()
     }
     QCOMPARE(tree.items.value(QStringLiteral("root")).label, QStringLiteral("Ir…"));
     QVERIFY(tree.items.contains(QStringLiteral("system.about")));
+    QVERIFY(tree.items.contains(QStringLiteral("system.shutdown-scheduled")));
+    QVERIFY(tree.items.value(QStringLiteral("system.shutdown-scheduled")).action.contains(QStringLiteral("01:30")));
+    QVERIFY(tree.items.value(QStringLiteral("system.shutdown-scheduled")).action.contains(QStringLiteral("systemctl poweroff")));
+    QVERIFY(tree.items.value(QStringLiteral("system.shutdown-scheduled")).checked.contains(QStringLiteral("systemctl poweroff --when=show")));
+    QVERIFY(tree.items.contains(QStringLiteral("system.shutdown-cancel")));
+    QVERIFY(tree.items.value(QStringLiteral("system.shutdown-cancel")).when.contains(QStringLiteral("Shutdown scheduled for")));
     QCOMPARE(tree.items.value(QStringLiteral("apps")).provider, QStringLiteral("apps"));
     QCOMPARE(tree.items.value(QStringLiteral("apps")).kind, QStringLiteral("action"));
     QVERIFY(tree.items.value(QStringLiteral("apps")).action.contains(QStringLiteral("activateLauncherMenu")));

@@ -9,6 +9,7 @@
 #include <QProcess>
 #include <QSet>
 #include <QStringList>
+#include <QTimer>
 #include <qqmlregistration.h>
 
 namespace CommandMenu {
@@ -35,6 +36,8 @@ class MenuBackend : public QObject
     Q_PROPERTY(bool nightLightActive READ nightLightActive NOTIFY internalStatesChanged)
     Q_PROPERTY(bool animationsEnabled READ animationsEnabled NOTIFY internalStatesChanged)
     Q_PROPERTY(bool canHibernate READ canHibernate NOTIFY internalStatesChanged)
+    Q_PROPERTY(QString scheduledShutdownText READ scheduledShutdownText NOTIFY scheduledShutdownChanged)
+    Q_PROPERTY(bool scheduledShutdownActive READ scheduledShutdownActive NOTIFY scheduledShutdownChanged)
 
 public:
     explicit MenuBackend(QObject *parent = nullptr);
@@ -60,6 +63,8 @@ public:
     bool nightLightActive() const { return m_nightLightActive; }
     bool animationsEnabled() const { return m_animationsEnabled; }
     bool canHibernate() const { return m_canHibernate; }
+    QString scheduledShutdownText() const { return m_scheduledShutdownText; }
+    bool scheduledShutdownActive() const { return !m_scheduledShutdownText.isEmpty(); }
 
     Q_INVOKABLE void openMenu(const QString &route = QStringLiteral("root"));
     Q_INVOKABLE void activateRow(int index);
@@ -84,6 +89,7 @@ Q_SIGNALS:
     void loadingChanged();
     void defaultMenuPathChanged();
     void internalStatesChanged();
+    void scheduledShutdownChanged();
     void closeRequested();
     void toggleRequested();
     void openRequested(const QString &route);
@@ -93,6 +99,7 @@ private:
     void rebuildTree();
     void rebuildDisplayRows();
     void refreshInternalStates();
+    void refreshScheduledShutdown();
     void runGuardsAsync();
     void ensureProviderLoaded(const QString &menuId);
     void loadProvidersForSearch();
@@ -130,6 +137,8 @@ private:
     QStringList m_providerQueue;
     QProcess *m_guardProc = nullptr;
     QProcess *m_providerProc = nullptr;
+    QProcess *m_shutdownStatusProc = nullptr;
+    QTimer m_shutdownStatusTimer;
     QString m_currentProviderMenuId;
     QString m_currentProviderKey;
     QFileSystemWatcher m_watcher;
@@ -140,6 +149,7 @@ private:
     bool m_nightLightActive = false;
     bool m_animationsEnabled = true;
     bool m_canHibernate = false;
+    QString m_scheduledShutdownText;
 };
 
 } // namespace CommandMenu

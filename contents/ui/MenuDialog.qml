@@ -363,10 +363,14 @@ PlasmaCore.Dialog {
                                 Layout.fillWidth: true
                                 visible: text.length > 0
                                 text: {
-                                    if (rowDelegate.pathHint.length > 0 && rowDelegate.description.length > 0) {
-                                        return rowDelegate.pathHint + " · " + rowDelegate.description;
+                                    const shutdownText = rowDelegate.id === "system.shutdown-scheduled"
+                                        && dialogRoot.backend && dialogRoot.backend.scheduledShutdownActive
+                                        ? dialogRoot.backend.scheduledShutdownText : "";
+                                    const description = shutdownText.length > 0 ? shutdownText : rowDelegate.description;
+                                    if (rowDelegate.pathHint.length > 0 && description.length > 0) {
+                                        return rowDelegate.pathHint + " · " + description;
                                     }
-                                    return rowDelegate.pathHint.length > 0 ? rowDelegate.pathHint : rowDelegate.description;
+                                    return rowDelegate.pathHint.length > 0 ? rowDelegate.pathHint : description;
                                 }
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                                 opacity: 0.65

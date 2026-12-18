@@ -115,6 +115,11 @@ MenuBackend::MenuBackend(QObject *parent)
     });
 
     setupWatcher();
+
+    m_shutdownStatusTimer.setInterval(30000);
+    connect(&m_shutdownStatusTimer, &QTimer::timeout, this, &MenuBackend::refreshScheduledShutdown);
+    m_shutdownStatusTimer.start();
+    refreshScheduledShutdown();
     refreshInternalStates();
     connect(KSycoca::self(), &KSycoca::databaseChanged, this, &MenuBackend::handleSycocaChanged);
 
@@ -221,6 +226,7 @@ void MenuBackend::setSelectedIndex(int index)
 
 void MenuBackend::openMenu(const QString &route)
 {
+    refreshScheduledShutdown();
     if (m_defaultItems.isEmpty() && !m_defaultMenuPath.isEmpty()) {
         loadMenuFiles();
         rebuildTree();
@@ -380,6 +386,41 @@ void MenuBackend::refreshInternalStates()
     }
 
     Q_EMIT internalStatesChanged();
+}
+
+void MenuBackend::refreshScheduledShutdown()
+{
+    if (m_shutdownStatusProc && m_shutdownStatusProc->state() != QProcess::NotRunning) {
+        return;
+    }
+
+    auto *proc = new QProcess(this);
+    m_shutdownStatusProc = proc;
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    proc->setProcessEnvironment(environment);
+    connect(proc, &QProcess::finished, this, [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+        const QString output = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+        QString text;
+        if (exitStatus == QProcess::NormalExit && exitCode == 0) {
+            for (const QString &line : output.split(QLatin1Char('\n'))) {
+                const QString candidate = line.trimmed();
+                if (candidate.startsWith(QStringLiteral("Shutdown scheduled for "))) {
+                    text = candidate;
+                    break;
+                }
+            }
+        }
+        if (m_shutdownStatusProc == proc) {
+            m_shutdownStatusProc = nullptr;
+        }
+        proc->deleteLater();
+        if (text != m_scheduledShutdownText) {
+            m_scheduledShutdownText = text;
+            Q_EMIT scheduledShutdownChanged();
+        }
+    });
+    proc->start(QStringLiteral("systemctl"), {QStringLiteral("poweroff"), QStringLiteral("--when=show")});
 }
 
 void MenuBackend::rebuildDisplayRows()
@@ -869,6 +910,7 @@ void MenuBackend::executeAction(const QString &action)
     }
 
     runCommand(action);
+    QTimer::singleShot(1500, this, &MenuBackend::refreshScheduledShutdown);
     Q_EMIT closeRequested();
 }
 
